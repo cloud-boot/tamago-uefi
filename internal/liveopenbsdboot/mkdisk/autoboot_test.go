@@ -1,0 +1,180 @@
+// Copyright 2026 The cloud-boot Authors.
+// SPDX-License-Identifier: BSD-3-Clause
+
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// TestAutobootBanner boots the disk built by buildDisk under QEMU + OVMF
+// with no keyboard input and asserts, on the serial log, that efiboot reads
+// /etc/boot.conf and /bsd from our FFS2 root and that the OpenBSD kernel
+// prints its banner and reaches the installer prompt (bsd.rd).
+//
+// It is skipped unless OPENBSD_AUTOBOOT_OVMF_CODE and
+// OPENBSD_AUTOBOOT_OVMF_VARS name the EDK2 firmware (CI sets them). The
+// release files are downloaded from the OpenBSD CDN and verified against its
+// SHA256 file; OPENBSD_AUTOBOOT_CACHE keeps them between runs.
+func TestAutobootBanner(t *testing.T) {
+	code, vars := os.Getenv("OPENBSD_AUTOBOOT_OVMF_CODE"), os.Getenv("OPENBSD_AUTOBOOT_OVMF_VARS")
+	if code == "" || vars == "" {
+		t.Skip("OPENBSD_AUTOBOOT_OVMF_CODE / _VARS not set")
+	}
+	qemu, err := exec.LookPath("qemu-system-x86_64")
+	if err != nil {
+		t.Skip("qemu-system-x86_64 not installed")
+	}
+	const ver = "8.0"
+	cache := os.Getenv("OPENBSD_AUTOBOOT_CACHE")
+	if cache == "" {
+		cache = t.TempDir()
+	}
+	base := "https://cdn.openbsd.org/pub/OpenBSD/" + ver + "/amd64/"
+	sums := fetch(t, filepath.Join(cache, "SHA256"), base+"SHA256", "")
+	miniroot := fetchVerified(t, cache, base, "miniroot80.img", string(sums))
+	kernel := fetchVerified(t, cache, base, "bsd.rd", string(sums))
+
+	mr, err := os.ReadFile(miniroot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kb, err := os.ReadFile(kernel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := buildDisk(mr, kb, DefaultBootConf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	disk := filepath.Join(dir, "disk.img")
+	if err := os.WriteFile(disk, img, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	v, err := os.ReadFile(vars)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vf := filepath.Join(dir, "vars.fd")
+	if err := os.WriteFile(vf, v, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, qemu,
+		"-machine", "q35", "-cpu", "max", "-m", "1024", "-display", "none", "-no-reboot",
+		"-drive", "if=pflash,format=raw,readonly=on,file="+code,
+		"-drive", "if=pflash,format=raw,file="+vf,
+		"-drive", "file="+disk+",format=raw,if=none,id=d", "-device", "ide-hd,drive=d",
+		"-serial", "stdio")
+	cmd.Stdin = nil // /dev/null: no keyboard input at boot>
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	var (
+		mu  sync.Mutex
+		log bytes.Buffer
+	)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		r := bufio.NewReader(out)
+		buf := make([]byte, 4096)
+		for {
+			n, rerr := r.Read(buf)
+			mu.Lock()
+			log.Write(buf[:n])
+			ok := strings.Contains(log.String(), "installation program")
+			mu.Unlock()
+			if ok || rerr != nil {
+				return
+			}
+		}
+	}()
+	<-done
+	_ = cmd.Process.Kill()
+	_ = cmd.Wait()
+	mu.Lock()
+	text := log.String()
+	mu.Unlock()
+	for _, want := range []string{
+		">> OpenBSD/amd64 BOOTX64",
+		"booting hd0a:/bsd",
+		"OpenBSD " + ver + " (RAMDISK_CD)",
+		"Welcome to the OpenBSD/amd64 " + ver + " installation program",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("serial log lacks %q", want)
+		}
+	}
+	if t.Failed() {
+		t.Logf("serial log:\n%s", text)
+	}
+}
+
+func fetch(t *testing.T, path, url, wantSHA string) []byte {
+	t.Helper()
+	if b, err := os.ReadFile(path); err == nil && (wantSHA == "" || sum(b) == wantSHA) {
+		return b
+	}
+	resp, err := http.Get(url) //nolint:gosec // fixed CDN URL
+	if err != nil {
+		t.Skipf("cannot download %s: %v", url, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Skipf("download %s: %s", url, resp.Status)
+	}
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func sum(b []byte) string {
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
+}
+
+func fetchVerified(t *testing.T, dir, base, name, sums string) string {
+	t.Helper()
+	prefix := "SHA256 (" + name + ") = "
+	want := ""
+	for _, l := range strings.Split(sums, "\n") {
+		if strings.HasPrefix(l, prefix) {
+			want = strings.TrimSpace(strings.TrimPrefix(l, prefix))
+		}
+	}
+	if want == "" {
+		t.Fatalf("%s not listed in the release SHA256", name)
+	}
+	p := filepath.Join(dir, name)
+	b := fetch(t, p, base+name, want)
+	if got := sum(b); got != want {
+		t.Fatalf("%s: SHA-256 %s, release says %s", name, got, want)
+	}
+	return p
+}

@@ -51,6 +51,7 @@ const (
 func main() {
 	src := flag.String("src", "", "path to the FreeBSD disk image (.iso or .img) to publish")
 	dst := flag.String("dst", "", "OCI ref to push to (e.g. ttl.sh/cloudboot-freebsd-XXXX:24h)")
+	mbr := flag.Bool("mbr", false, "accept an MBR-only disk (OpenBSD: EF ESP + A6 slice) instead of requiring GPT")
 	flag.Parse()
 	if *src == "" || *dst == "" {
 		log.Fatalf("usage: pushfreebsd -src <file.iso> -dst <host/repo:tag>")
@@ -68,7 +69,7 @@ func main() {
 		img[510] != 0x55 || img[511] != 0xAA {
 		log.Fatalf("source %s missing MBR signature at offset 510..511 (not a bootable disk image)", *src)
 	}
-	if string(img[512:520]) != "EFI PART" {
+	if !*mbr && string(img[512:520]) != "EFI PART" {
 		log.Fatalf("source %s missing 'EFI PART' GPT magic at LBA 1 (not a GPT image)", *src)
 	}
 
