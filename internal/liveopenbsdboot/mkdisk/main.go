@@ -175,13 +175,26 @@ func buildDisk(miniroot, kernel []byte, bootConf string) ([]byte, error) {
 	binary.LittleEndian.PutUint32(img[446+16*obsd+12:], rootSec)
 
 	root := &memDisk{b: img[int(aOff)*sector:]}
+	if err := populate(root, int64(rootSec)*sector, kernel, bootConf); err != nil {
+		return nil, err
+	}
+	patchLegacyGeometry(root.b[sbOffsetUFS2:])
+	// The label lives in the FFS boot area (sector 1 of the slice), which
+	// the FFS superblock at 64 KiB leaves alone.
+	copy(root.b[sector:], diskLabel(total, aOff, rootSec))
+	return img, nil
+}
+
+// populate makes the FFS2 file system on root and installs /etc/boot.conf
+// and /bsd.
+func populate(root *memDisk, size int64, kernel []byte, bootConf string) error {
 	var fs *ufs.FS
 	steps := []struct {
 		name string
 		do   func() (err error)
 	}{
 		{"mkfs", func() (err error) {
-			fs, err = ufs.MkfsWith(root, int64(rootSec)*sector, ufs.MkfsOptions{
+			fs, err = ufs.MkfsWith(root, size, ufs.MkfsOptions{
 				BlockSize: blockSize, FragmentSize: fragSize, InodeDensity: 8192,
 			})
 			return err
@@ -192,14 +205,10 @@ func buildDisk(miniroot, kernel []byte, bootConf string) ([]byte, error) {
 	}
 	for _, s := range steps {
 		if err := s.do(); err != nil {
-			return nil, fmt.Errorf("mkdisk: %s: %w", s.name, err)
+			return fmt.Errorf("mkdisk: %s: %w", s.name, err)
 		}
 	}
-	patchLegacyGeometry(root.b[sbOffsetUFS2:])
-	// The label lives in the FFS boot area (sector 1 of the slice), which
-	// the FFS superblock at 64 KiB leaves alone.
-	copy(root.b[sector:], diskLabel(total, aOff, rootSec))
-	return img, nil
+	return nil
 }
 
 // sbOffsetUFS2 is where OpenBSD libsa (ufs2.c, SBLOCK_UFS2) reads the
