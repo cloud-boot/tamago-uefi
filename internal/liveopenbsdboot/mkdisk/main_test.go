@@ -6,6 +6,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -169,11 +170,11 @@ func TestRun(t *testing.T) {
 	if err := os.WriteFile(k, make([]byte, 1<<20), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := run(filepath.Join(dir, "missing"), k, out, ""); err == nil {
-		t.Fatal("missing miniroot accepted")
+	if err := run(filepath.Join(dir, "missing"), k, out, ""); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("missing miniroot: %v", err)
 	}
-	if err := run(mr, filepath.Join(dir, "missing"), out, ""); err == nil {
-		t.Fatal("missing kernel accepted")
+	if err := run(mr, filepath.Join(dir, "missing"), out, ""); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("missing kernel: %v", err)
 	}
 	if err := os.WriteFile(k, nil, 0o644); err != nil {
 		t.Fatal(err)
