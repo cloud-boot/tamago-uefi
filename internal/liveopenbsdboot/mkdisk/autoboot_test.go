@@ -32,11 +32,11 @@ import (
 func TestAutobootBanner(t *testing.T) {
 	code, vars := os.Getenv("OPENBSD_AUTOBOOT_OVMF_CODE"), os.Getenv("OPENBSD_AUTOBOOT_OVMF_VARS")
 	if code == "" || vars == "" {
-		t.Skip("OPENBSD_AUTOBOOT_OVMF_CODE / _VARS not set")
+		skipOrFail(t, "OPENBSD_AUTOBOOT_OVMF_CODE / _VARS not set")
 	}
 	qemu, err := exec.LookPath("qemu-system-x86_64")
 	if err != nil {
-		t.Skip("qemu-system-x86_64 not installed")
+		skipOrFail(t, "qemu-system-x86_64 not installed")
 	}
 	const ver = "8.0"
 	cache := os.Getenv("OPENBSD_AUTOBOOT_CACHE")
@@ -44,9 +44,8 @@ func TestAutobootBanner(t *testing.T) {
 		cache = t.TempDir()
 	}
 	base := "https://cdn.openbsd.org/pub/OpenBSD/" + ver + "/amd64/"
-	sums := fetch(t, filepath.Join(cache, "SHA256"), base+"SHA256", "")
-	miniroot := fetchVerified(t, cache, base, "miniroot80.img", string(sums))
-	kernel := fetchVerified(t, cache, base, "bsd.rd", string(sums))
+	miniroot := fetchVerified(t, cache, base, "miniroot80.img", pinnedMiniroot80)
+	kernel := fetchVerified(t, cache, base, "bsd.rd", pinnedBsdRd80)
 
 	mr, err := os.ReadFile(miniroot)
 	if err != nil {
@@ -120,6 +119,7 @@ func TestAutobootBanner(t *testing.T) {
 		">> OpenBSD/amd64 BOOTX64",
 		"booting hd0a:/bsd",
 		"OpenBSD " + ver + " (RAMDISK_CD)",
+		"root on rd0a",
 		"Welcome to the OpenBSD/amd64 " + ver + " installation program",
 	} {
 		if !strings.Contains(text, want) {
@@ -131,18 +131,39 @@ func TestAutobootBanner(t *testing.T) {
 	}
 }
 
+// SHA-256 of the OpenBSD 8.0 amd64 release files, pinned here (copied from
+// the release SHA256 file) so that integrity does not rest on a digest list
+// served from the same CDN as the files.
+const (
+	pinnedMiniroot80 = "fe268f373dacf249b36306096404aa578e0ceb950d08c19c5a1117806997399a"
+	pinnedBsdRd80    = "40cddcb7a5f4320588c4ec7f49ae28702e400fe49c8c78d94f40ddf76e1e45ce"
+)
+
+// skipOrFail skips, unless OPENBSD_AUTOBOOT_REQUIRED=1 (set in CI), where a
+// missing prerequisite must not let the job pass without booting.
+func skipOrFail(t *testing.T, format string, args ...any) {
+	t.Helper()
+	if os.Getenv("OPENBSD_AUTOBOOT_REQUIRED") == "1" {
+		t.Fatalf("OPENBSD_AUTOBOOT_REQUIRED=1 but "+format, args...)
+	}
+	t.Skipf(format, args...)
+}
+
 func fetch(t *testing.T, path, url, wantSHA string) []byte {
 	t.Helper()
-	if b, err := os.ReadFile(path); err == nil && (wantSHA == "" || sum(b) == wantSHA) {
+	if wantSHA == "" {
+		t.Fatal("fetch: no pinned digest")
+	}
+	if b, err := os.ReadFile(path); err == nil && sum(b) == wantSHA {
 		return b
 	}
 	resp, err := http.Get(url) //nolint:gosec // fixed CDN URL
 	if err != nil {
-		t.Skipf("cannot download %s: %v", url, err)
+		skipOrFail(t, "cannot download %s: %v", url, err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
-		t.Skipf("download %s: %s", url, resp.Status)
+		skipOrFail(t, "download %s: %s", url, resp.Status)
 	}
 	b, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -159,18 +180,8 @@ func sum(b []byte) string {
 	return hex.EncodeToString(h[:])
 }
 
-func fetchVerified(t *testing.T, dir, base, name, sums string) string {
+func fetchVerified(t *testing.T, dir, base, name, want string) string {
 	t.Helper()
-	prefix := "SHA256 (" + name + ") = "
-	want := ""
-	for _, l := range strings.Split(sums, "\n") {
-		if strings.HasPrefix(l, prefix) {
-			want = strings.TrimSpace(strings.TrimPrefix(l, prefix))
-		}
-	}
-	if want == "" {
-		t.Fatalf("%s not listed in the release SHA256", name)
-	}
 	p := filepath.Join(dir, name)
 	b := fetch(t, p, base+name, want)
 	if got := sum(b); got != want {

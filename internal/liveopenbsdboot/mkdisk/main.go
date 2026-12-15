@@ -157,7 +157,8 @@ func buildDisk(miniroot, kernel []byte, bootConf string) ([]byte, error) {
 		return nil, errors.New("mkdisk: miniroot has no EF or A6 partition")
 	}
 	aOff := parts[obsd].start
-	if uint64(aOff)*sector > uint64(len(miniroot)) || aOff < parts[esp].start+parts[esp].size {
+	if uint64(aOff)*sector > uint64(len(miniroot)) ||
+		uint64(aOff) < uint64(parts[esp].start)+uint64(parts[esp].size) {
 		return nil, errors.New("mkdisk: OpenBSD partition overlaps the ESP or lies past the image")
 	}
 	if len(kernel) == 0 || len(kernel) > 256<<20 {
@@ -178,7 +179,6 @@ func buildDisk(miniroot, kernel []byte, bootConf string) ([]byte, error) {
 	if err := populate(root, int64(rootSec)*sector, kernel, bootConf); err != nil {
 		return nil, err
 	}
-	patchLegacyGeometry(root.b[sbOffsetUFS2:])
 	// The label lives in the FFS boot area (sector 1 of the slice), which
 	// the FFS superblock at 64 KiB leaves alone.
 	copy(root.b[sector:], diskLabel(total, aOff, rootSec))
@@ -202,6 +202,7 @@ func populate(root *memDisk, size int64, kernel []byte, bootConf string) error {
 		{"mkdir /etc", func() error { return fs.MkDir("/etc", 0o755) }},
 		{"write /etc/boot.conf", func() error { return fs.WriteFile("/etc/boot.conf", []byte(bootConf), 0o644) }},
 		{"write /bsd", func() error { return fs.WriteFile("/bsd", kernel, 0o755) }},
+		{"patch legacy superblock fields", func() error { return patchLegacyGeometry(root.b[sbOffsetUFS2:]) }},
 	}
 	for _, s := range steps {
 		if err := s.do(); err != nil {
@@ -220,8 +221,15 @@ const sbOffsetUFS2 = 65536
 // libsa uses directly: fs_bmask, fs_fmask, fs_fragshift, fs_qbmask and
 // fs_qfmask (sys/ufs/ffs/fs.h). With them zero blkoff() is always 0 and
 // every read after the first block returns the wrong bytes.
-func patchLegacyGeometry(sb []byte) {
+//
+// Only the primary superblock is patched: efiboot's libsa reads nothing else
+// (ufs2.c opens SBLOCK_UFS2 only), and backup superblocks are consulted by
+// fsck, which recomputes these fields from the geometry anyway.
+func patchLegacyGeometry(sb []byte) error {
 	le := binary.LittleEndian
+	if len(sb) < 1376 || le.Uint32(sb[1372:]) != fsMagicUFS2 {
+		return errors.New("mkdisk: no UFS2 superblock (fs_magic) at 64 KiB")
+	}
 	bsize := le.Uint32(sb[48:])
 	fsize := le.Uint32(sb[52:])
 	frag := le.Uint32(sb[56:])
@@ -234,7 +242,11 @@ func patchLegacyGeometry(sb []byte) {
 	le.PutUint32(sb[96:], shift)
 	le.PutUint64(sb[1336:], uint64(bsize-1))
 	le.PutUint64(sb[1344:], uint64(fsize-1))
+	return nil
 }
+
+// fsMagicUFS2 is FS_UFS2_MAGIC (fs.h), stored at fs_magic, offset 1372.
+const fsMagicUFS2 = 0x19540119
 
 func run(miniroot, kernel, out, bootConf string) error {
 	mr, err := os.ReadFile(miniroot)

@@ -74,6 +74,27 @@ func TestBuildDisk(t *testing.T) {
 		t.Fatal("d_secperunit != image sectors")
 	}
 
+	// Raw superblock fields efiboot's libsa uses directly (ufs.Open derives
+	// them itself, so only the raw bytes pin patchLegacyGeometry). Values
+	// are newfs's for 16 KiB blocks and 2 KiB fragments (fs.h).
+	sb := slice[sbOffsetUFS2:]
+	for _, f := range []struct {
+		name string
+		got  uint64
+		want uint64
+	}{
+		{"fs_magic", uint64(le.Uint32(sb[1372:])), fsMagicUFS2},
+		{"fs_bmask", uint64(le.Uint32(sb[72:])), 0xFFFFC000},
+		{"fs_fmask", uint64(le.Uint32(sb[76:])), 0xFFFFF800},
+		{"fs_fragshift", uint64(le.Uint32(sb[96:])), 3},
+		{"fs_qbmask", le.Uint64(sb[1336:]), 16383},
+		{"fs_qfmask", le.Uint64(sb[1344:]), 2047},
+	} {
+		if f.got != f.want {
+			t.Errorf("%s = %#x, want %#x", f.name, f.got, f.want)
+		}
+	}
+
 	// Root: UFS2 superblock readable, files present byte for byte.
 	fs, err := ufs.Open(bytes.NewReader(slice), int64(len(slice)))
 	if err != nil {
@@ -124,6 +145,18 @@ func TestBuildDiskRejects(t *testing.T) {
 	binary.LittleEndian.PutUint32(m[446+16*3+8:], 5000)
 	_, err = buildDisk(m, []byte{1}, "")
 	wantErr(t, err, "overlaps the ESP or lies past")
+
+	// ESP start+size wraps uint32 to 0x100, below the A6 start: must still
+	// be an overlap.
+	m = fakeMiniroot()
+	binary.LittleEndian.PutUint32(m[446+8:], 0xFFFFFF00)
+	binary.LittleEndian.PutUint32(m[446+12:], 0x200)
+	_, err = buildDisk(m, []byte{1}, "")
+	wantErr(t, err, "overlaps the ESP")
+
+	// No UFS2 magic: the patch refuses to write.
+	wantErr(t, patchLegacyGeometry(make([]byte, 2000)), "fs_magic")
+	wantErr(t, patchLegacyGeometry(make([]byte, 10)), "fs_magic")
 
 	// A boot.conf larger than the slice slack makes the file system step fail.
 	_, err = buildDisk(fakeMiniroot(), make([]byte, 1<<20), strings.Repeat("x", 12<<20))
