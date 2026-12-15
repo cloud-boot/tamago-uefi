@@ -175,20 +175,25 @@ func buildDisk(miniroot, kernel []byte, bootConf string) ([]byte, error) {
 	binary.LittleEndian.PutUint32(img[446+16*obsd+12:], rootSec)
 
 	root := &memDisk{b: img[int(aOff)*sector:]}
-	fs, err := ufs.MkfsWith(root, int64(rootSec)*sector, ufs.MkfsOptions{
-		BlockSize: blockSize, FragmentSize: fragSize, InodeDensity: 8192,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("mkdisk: mkfs: %w", err)
+	var fs *ufs.FS
+	steps := []struct {
+		name string
+		do   func() (err error)
+	}{
+		{"mkfs", func() (err error) {
+			fs, err = ufs.MkfsWith(root, int64(rootSec)*sector, ufs.MkfsOptions{
+				BlockSize: blockSize, FragmentSize: fragSize, InodeDensity: 8192,
+			})
+			return err
+		}},
+		{"mkdir /etc", func() error { return fs.MkDir("/etc", 0o755) }},
+		{"write /etc/boot.conf", func() error { return fs.WriteFile("/etc/boot.conf", []byte(bootConf), 0o644) }},
+		{"write /bsd", func() error { return fs.WriteFile("/bsd", kernel, 0o755) }},
 	}
-	if err := fs.MkDir("/etc", 0o755); err != nil {
-		return nil, fmt.Errorf("mkdisk: mkdir /etc: %w", err)
-	}
-	if err := fs.WriteFile("/etc/boot.conf", []byte(bootConf), 0o644); err != nil {
-		return nil, fmt.Errorf("mkdisk: write boot.conf: %w", err)
-	}
-	if err := fs.WriteFile("/bsd", kernel, 0o755); err != nil {
-		return nil, fmt.Errorf("mkdisk: write /bsd: %w", err)
+	for _, s := range steps {
+		if err := s.do(); err != nil {
+			return nil, fmt.Errorf("mkdisk: %s: %w", s.name, err)
+		}
 	}
 	patchLegacyGeometry(root.b[sbOffsetUFS2:])
 	// The label lives in the FFS boot area (sector 1 of the slice), which
