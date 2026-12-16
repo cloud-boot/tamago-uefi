@@ -223,8 +223,10 @@ const sbOffsetUFS2 = 65536
 // every read after the first block returns the wrong bytes.
 //
 // Only the primary superblock is patched: efiboot's libsa reads nothing else
-// (ufs2.c opens SBLOCK_UFS2 only), and backup superblocks are consulted by
-// fsck, which recomputes these fields from the geometry anyway.
+// (ufs2.c opens SBLOCK_UFS2 only). fsck_ffs (setup.c) recomputes bmask, fmask,
+// qbmask and qfmask itself, but never fragshift. Its cmpsb() compares the
+// primary with the last alternate superblock; go-ufs v0.5.1 writes no
+// alternates, so fsck will report a mismatch whatever this patch does.
 func patchLegacyGeometry(sb []byte) error {
 	le := binary.LittleEndian
 	if len(sb) < 1376 || le.Uint32(sb[1372:]) != fsMagicUFS2 {

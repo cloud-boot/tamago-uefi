@@ -139,6 +139,10 @@ const (
 	pinnedBsdRd80    = "40cddcb7a5f4320588c4ec7f49ae28702e400fe49c8c78d94f40ddf76e1e45ce"
 )
 
+// maxDownload bounds one download: the largest pinned file, miniroot80.img,
+// is 5832704 bytes.
+const maxDownload = 8 << 20
+
 // skipOrFail skips, unless OPENBSD_AUTOBOOT_REQUIRED=1 (set in CI), where a
 // missing prerequisite must not let the job pass without booting.
 func skipOrFail(t *testing.T, format string, args ...any) {
@@ -165,9 +169,12 @@ func fetch(t *testing.T, path, url, wantSHA string) []byte {
 	if resp.StatusCode != 200 {
 		skipOrFail(t, "download %s: %s", url, resp.Status)
 	}
-	b, err := io.ReadAll(resp.Body)
+	b, err := io.ReadAll(io.LimitReader(resp.Body, maxDownload+1))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(b) > maxDownload {
+		t.Fatalf("download %s: more than %d bytes, refusing", url, maxDownload)
 	}
 	if err := os.WriteFile(path, b, 0o600); err != nil {
 		t.Fatal(err)
