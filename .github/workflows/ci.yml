@@ -37,6 +37,32 @@ jobs:
           ulimit -v 2097152
           GOMEMLIMIT=256MiB ./oci-extract.test -test.run 'Xz' -test.v
 
+  # OpenBSD autoboot: the disk built by internal/liveopenbsdboot/mkdisk
+  # (ESP + A6 slice with disklabel and an FFS2 root holding /etc/boot.conf and
+  # /bsd) is booted under QEMU + OVMF with no keyboard input, and the serial log
+  # must show efiboot loading /bsd, the kernel banner and the installer prompt.
+  # Release files come from the OpenBSD CDN, verified against SHA-256 digests pinned in the test.
+  # (The tamago probe that fetches the disk over OCI is exercised by
+  # internal/liveopenbsdboot/run.sh; CI has no tamago toolchain.)
+  openbsd-autoboot:
+    name: openbsd-autoboot (QEMU + OVMF, serial banner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: install qemu + ovmf
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf
+      - name: boot OpenBSD and assert the banner
+        env:
+          OPENBSD_AUTOBOOT_REQUIRED: "1"
+          OPENBSD_AUTOBOOT_OVMF_CODE: /usr/share/OVMF/OVMF_CODE_4M.fd
+          OPENBSD_AUTOBOOT_OVMF_VARS: /usr/share/OVMF/OVMF_VARS_4M.fd
+        run: go test -count=1 -v -run 'TestAutobootBanner' ./internal/liveopenbsdboot/mkdisk/
+
   build:
     name: ${{ matrix.arch }}
     runs-on: ${{ matrix.runs-on }}

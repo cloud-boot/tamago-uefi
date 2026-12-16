@@ -4,10 +4,12 @@
 // Phase-3 sprint-3 probe — OS-agnostic OCI boot, OpenBSD MVP.
 // Gated on `-tags phase3_oci_openbsd_boot && tamago && amd64`.
 //
-// Strategy: structurally identical to phase2_oci_freebsd_boot.go.
-// OpenBSD's FFS family is on-disk-compatible with FreeBSD UFS2 from
-// OpenBSD 6.5 (2019) onwards — go-filesystems/ufs reads it as-is.
-// Same Block IO + ConnectController + SFS + UFS path applies.
+// Strategy: like phase2_oci_freebsd_boot.go up to LoadImage, but the
+// disk is an OpenBSD MBR disk (EF ESP + A6 slice with disklabel and an
+// FFS2 root holding /etc/boot.conf and /bsd; built by
+// internal/liveopenbsdboot/mkdisk). OpenBSD's efiboot reads that root
+// itself through BlockIO (libsa ufs2.c), so no SimpleFileSystem is
+// published for it: boot.conf autoboots /bsd with no keyboard input.
 //
 // Per-OS divergences captured here:
 //
@@ -39,14 +41,12 @@
 package main
 
 import (
-	"errors"
 	"runtime"
 	"time"
 
 	"github.com/cloud-boot/tamago-uefi/uefiboard"
 	"github.com/cloud-boot/tamago-uefi/uefiboard/ministack"
 	"github.com/cloud-boot/tamago-uefi/uefiboard/ministack/oci"
-	"github.com/go-filesystems/ufs"
 )
 
 // openbsdBootTargetRef is the OCI artifact streaming source for the
@@ -175,13 +175,23 @@ func runOCIOpenBSDBootProbe() {
 		println("phase3-oci-openbsd-boot: OPENBSD-BOOT FAIL: streamed image missing MBR signature")
 		return
 	}
-	if len(imageBytes) < 520 ||
-		imageBytes[512] != 'E' || imageBytes[513] != 'F' || imageBytes[514] != 'I' || imageBytes[515] != ' ' ||
-		imageBytes[516] != 'P' || imageBytes[517] != 'A' || imageBytes[518] != 'R' || imageBytes[519] != 'T' {
-		println("phase3-oci-openbsd-boot: OPENBSD-BOOT FAIL: streamed image missing 'EFI PART' GPT magic at LBA 1")
+	// OpenBSD/amd64 disks are MBR: an EF (ESP) slice for BOOTX64.EFI and an
+	// A6 (OpenBSD) slice holding the disklabel and the FFS root that
+	// efiboot reads /etc/boot.conf and /bsd from (efidev.c). Require both.
+	hasESP, hasOBSD := false, false
+	for i := 0; i < 4; i++ {
+		switch imageBytes[446+16*i+4] {
+		case 0xEF:
+			hasESP = true
+		case 0xA6:
+			hasOBSD = true
+		}
+	}
+	if !hasESP || !hasOBSD {
+		println("phase3-oci-openbsd-boot: OPENBSD-BOOT FAIL: MBR lacks an EF (ESP) and/or an A6 (OpenBSD) partition")
 		return
 	}
-	println("phase3-oci-openbsd-boot: streamed image header OK (MBR 0x55AA + GPT 'EFI PART')")
+	println("phase3-oci-openbsd-boot: streamed image header OK (MBR 0x55AA + EF ESP + A6 OpenBSD slice)")
 
 	blkHandle, perr := uefiboard.PublishBlockIO(imageBytes)
 	if perr != nil {
@@ -222,35 +232,12 @@ func runOCIOpenBSDBootProbe() {
 	}
 	println("phase3-oci-openbsd-boot: LoadImage(", openbsdBootEFIPath, ") OK; image handle =", hexUintptrOpenBSD(childImage))
 
-	ufsBytes, uerr := findUFSPartitionBytes(imageBytes)
-	if uerr != nil {
-		if errors.Is(uerr, ErrNoUFSPartition) {
-			println("phase3-oci-openbsd-boot: SFS-UFS skip: no UFS partition in GPT (sprint 3 FAT-only ESP image) -- architectural OK, OpenBSD loader may fail at /etc/boot.conf read")
-		} else {
-			println("phase3-oci-openbsd-boot: SFS-UFS skip: GPT parse error:", uerr.Error())
-		}
-	} else {
-		ufsFS, ferr := ufs.Open(&sliceReaderAt{b: ufsBytes}, int64(len(ufsBytes)))
-		if ferr != nil {
-			println("phase3-oci-openbsd-boot: SFS-UFS skip: ufs.Open failed:", ferr.Error())
-		} else {
-			sfsHandle, perr := uefiboard.PublishSFS(0, ufsFS)
-			if perr != nil {
-				println("phase3-oci-openbsd-boot: SFS-UFS PublishSFS FAIL:", perr.Error())
-			} else {
-				println("phase3-oci-openbsd-boot: PublishSFS OK; UFS-backed SFS handle =", hexUintptrOpenBSD(sfsHandle))
-				defer func() {
-					if uerr := uefiboard.UnpublishSFS(sfsHandle); uerr != nil {
-						println("phase3-oci-openbsd-boot: UnpublishSFS warning:", uerr.Error())
-					}
-				}()
-			}
-		}
-	}
-
+	// No UFS-backed SimpleFileSystem is published: efiboot reads its root
+	// (hd0a:/etc/boot.conf, hd0a:/bsd) straight off the BlockIO device
+	// through its own libsa FFS driver, using the A6 slice's disklabel.
 	println("phase3-oci-openbsd-boot: OPENBSD-BOOT CHAIN COMPLETE -- transferring control to bootx64.efi")
 	if _, serr := uefiboard.StartImage(childImage); serr != nil {
-		println("phase3-oci-openbsd-boot: StartImage returned:", serr.Error(), "-- bootx64.efi exited (sprint-3.x UFS root will let it boot a kernel)")
+		println("phase3-oci-openbsd-boot: StartImage returned:", serr.Error(), "-- bootx64.efi exited")
 	} else {
 		println("phase3-oci-openbsd-boot: StartImage returned EFI_SUCCESS -- bootx64.efi clean exit")
 	}

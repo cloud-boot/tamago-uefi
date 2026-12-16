@@ -456,6 +456,7 @@ device and walks its own root in the usual way.
 | **Sprint 2D'**  | Eliminate `PublishBlockIO` redundant copy                                                                 | SHIPPED | [`050209b`](https://github.com/cloud-boot/tamago-uefi/commit/050209b) |
 | **Sprint 2D''** | `FetchBlobToBuffer` eliminates `bytes.Buffer` transient                                                   | SHIPPED | [`0595ca4`](https://github.com/cloud-boot/tamago-uefi/commit/0595ca4) |
 | **Sprint 3**    | OpenBSD live boot — reaches `boot>` prompt end-to-end ; NetBSD MVP also shipped (gated on ISO size)       | SHIPPED | [`d66d338`](https://github.com/cloud-boot/tamago-uefi/commit/d66d338) |
+| **Sprint 3.1**  | OpenBSD past `boot>` : MBR disk (ESP + A6 slice, disklabel, FFS2 root with `/etc/boot.conf` + `/bsd`, built by `internal/liveopenbsdboot/mkdisk`) ; `efiboot` autoboots `bsd.rd` to the `RAMDISK_CD` kernel banner and installer prompt, no reboot, no keyboard ; CI job `openbsd-autoboot` asserts the serial banner | disk + `efiboot` autoboot verified by direct QEMU boot (`bsd.rd`) ; in-session tamago chain via `run.sh` not yet measured | this PR |
 | **Sprint 4**    | Windows boot scaffolding — build pipeline + `BOOTX64-WINDOWSBOOT.EFI` ships ; no live boot yet (gated on NTFS reader) | SHIPPED | [`44140a9`](https://github.com/cloud-boot/tamago-uefi/commit/44140a9) |
 | **Sprint 2E**   | FreeBSD : currdev OK, OOM at kernel-load — investigation in progress                                     | PENDING | — |
 | **Sprint 3.x**  | NetBSD live boot — gated on ISO download budget                                                          | PENDING | — |
@@ -466,7 +467,7 @@ device and walks its own root in the usual way.
 | OS                  | amd64       | arm64   | riscv64 | loong64 | Notes |
 | ------------------- | ----------- | ------- | ------- | ------- | ----- |
 | **Linux (Debian 13)** | LIVE      | LIVE    | LIVE    | LIVE    | Phase 2 ; userspace, 16-18 s cold-DHCP ; unified on `initrd=` (`M8.15`) |
-| **OpenBSD**         | **LIVE**    | —       | —       | —       | Phase 3 sprint 3 ; `boot>` prompt end-to-end |
+| **OpenBSD**         | **LIVE**    | —       | —       | —       | Phase 3 sprint 3.1 ; no keyboard (direct QEMU boot of the disk the probe publishes ; the in-session probe run is pending) : `efiboot` autoboots `bsd.rd` (`/etc/boot.conf`, serial console) to the `OpenBSD 8.0 (RAMDISK_CD)` banner and the installer prompt. GENERIC `bsd` not yet booted to multi-user |
 | **FreeBSD**         | partial     | —       | —       | —       | `loader.efi` selects our UFS as `currdev` ; OOM at kernel-load (sprint 2E) |
 | **NetBSD**          | scaffolded  | —       | —       | —       | probe + EFI + runner ready ; gated on ISO download size |
 | **Windows**         | scaffolded  | —       | —       | —       | `BOOTX64-WINDOWSBOOT.EFI` ships ; gated on real NTFS reader |
