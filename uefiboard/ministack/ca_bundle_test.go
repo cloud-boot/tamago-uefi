@@ -146,9 +146,11 @@ func TestEqualBytesCABundle(t *testing.T) {
 		{[]byte("ab"), []byte("abc"), false},
 	}
 	for _, c := range cases {
-		if got := equalBytesCABundle(c.a, c.b); got != c.want {
-			t.Errorf("equalBytesCABundle(%q, %q) = %v, want %v", c.a, c.b, got, c.want)
-		}
+		noPanic(t, "equalBytesCABundle", func() {
+			if got := equalBytesCABundle(c.a, c.b); got != c.want {
+				t.Errorf("equalBytesCABundle(%q, %q) = %v, want %v", c.a, c.b, got, c.want)
+			}
+		})
 	}
 }
 

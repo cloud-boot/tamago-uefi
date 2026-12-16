@@ -69,8 +69,8 @@
 package ministack
 
 import (
-	_ "embed"
 	"crypto/x509"
+	_ "embed"
 	"errors"
 	"sync"
 )
