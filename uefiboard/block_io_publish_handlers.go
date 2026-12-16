@@ -45,8 +45,8 @@ func blockIOLookup(this uintptr) (blockIOPublishEntry, bool) {
 // reset; any registered `this` returns EFI_SUCCESS and unknown
 // `this` returns EFI_NOT_FOUND.
 //
-//   EFI_STATUS Reset(IN EFI_BLOCK_IO_PROTOCOL *This,
-//                    IN BOOLEAN                ExtendedVerification);
+//	EFI_STATUS Reset(IN EFI_BLOCK_IO_PROTOCOL *This,
+//	                 IN BOOLEAN                ExtendedVerification);
 //
 //go:nosplit
 func blockIOResetGo(this uintptr, extended uintptr) uintptr {
@@ -59,11 +59,11 @@ func blockIOResetGo(this uintptr, extended uintptr) uintptr {
 // blockIOReadBlocksGo handles EFI_BLOCK_IO_PROTOCOL.ReadBlocks (UEFI
 // 2.10 §13.9.3):
 //
-//   EFI_STATUS ReadBlocks(IN  EFI_BLOCK_IO_PROTOCOL *This,
-//                         IN  UINT32                 MediaId,
-//                         IN  EFI_LBA                Lba,
-//                         IN  UINTN                  BufferSize,
-//                         OUT VOID                  *Buffer );
+//	EFI_STATUS ReadBlocks(IN  EFI_BLOCK_IO_PROTOCOL *This,
+//	                      IN  UINT32                 MediaId,
+//	                      IN  EFI_LBA                Lba,
+//	                      IN  UINTN                  BufferSize,
+//	                      OUT VOID                  *Buffer );
 //
 // Spec-derived error preference (UEFI 2.10 §13.9.3 table 188):
 //   - This not registered            -> EFI_NOT_FOUND   (sprint-local)
