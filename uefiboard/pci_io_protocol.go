@@ -63,24 +63,24 @@ var EFIPciIOProtocolGUID = EFIGUID{
 // the Read entry sits directly at the struct offset and the Write
 // entry sits at offset + 8.
 const (
-	pciIOPollMem            = 0
-	pciIOPollIo             = 8
-	pciIOMemRead            = 16
-	pciIOMemWrite           = 24
-	pciIOIoRead             = 32
-	pciIOIoWrite            = 40
-	pciIOPciRead            = 48
-	pciIOPciWrite           = 56
-	pciIOCopyMem            = 64
-	pciIOMap                = 72
-	pciIOUnmap              = 80
-	pciIOAllocateBuffer     = 88
-	pciIOFreeBuffer         = 96
-	pciIOFlush              = 104
-	pciIOGetLocation        = 112
-	pciIOAttributes         = 120
-	pciIOGetBarAttributes   = 128
-	pciIOSetBarAttributes   = 136
+	pciIOPollMem          = 0
+	pciIOPollIo           = 8
+	pciIOMemRead          = 16
+	pciIOMemWrite         = 24
+	pciIOIoRead           = 32
+	pciIOIoWrite          = 40
+	pciIOPciRead          = 48
+	pciIOPciWrite         = 56
+	pciIOCopyMem          = 64
+	pciIOMap              = 72
+	pciIOUnmap            = 80
+	pciIOAllocateBuffer   = 88
+	pciIOFreeBuffer       = 96
+	pciIOFlush            = 104
+	pciIOGetLocation      = 112
+	pciIOAttributes       = 120
+	pciIOGetBarAttributes = 128
+	pciIOSetBarAttributes = 136
 )
 
 // EFI_PCI_IO_PROTOCOL_WIDTH (UEFI 2.10 §13.4.2). Used by the Pci/Mem/Io
@@ -102,10 +102,10 @@ const (
 type EFIPciIOAttributeOperation uint32
 
 const (
-	EFIPciIOAttributeOpGet EFIPciIOAttributeOperation = 0
-	EFIPciIOAttributeOpSet EFIPciIOAttributeOperation = 1
-	EFIPciIOAttributeOpEnable  EFIPciIOAttributeOperation = 2
-	EFIPciIOAttributeOpDisable EFIPciIOAttributeOperation = 3
+	EFIPciIOAttributeOpGet       EFIPciIOAttributeOperation = 0
+	EFIPciIOAttributeOpSet       EFIPciIOAttributeOperation = 1
+	EFIPciIOAttributeOpEnable    EFIPciIOAttributeOperation = 2
+	EFIPciIOAttributeOpDisable   EFIPciIOAttributeOperation = 3
 	EFIPciIOAttributeOpSupported EFIPciIOAttributeOperation = 4
 )
 
@@ -113,19 +113,19 @@ const (
 // Only the bits M1+M2 might inspect are named; the full set is in
 // PciIo.h.
 const (
-	EFIPciIOAttributeIsaMotherboardIO uint64 = 0x0001
-	EFIPciIOAttributeIsaIO            uint64 = 0x0002
-	EFIPciIOAttributeVGAPaletteIO     uint64 = 0x0004
-	EFIPciIOAttributeVGAMemory        uint64 = 0x0008
-	EFIPciIOAttributeVGAIO            uint64 = 0x0010
-	EFIPciIOAttributeIDEPrimaryIO     uint64 = 0x0020
-	EFIPciIOAttributeIDESecondaryIO   uint64 = 0x0040
+	EFIPciIOAttributeIsaMotherboardIO   uint64 = 0x0001
+	EFIPciIOAttributeIsaIO              uint64 = 0x0002
+	EFIPciIOAttributeVGAPaletteIO       uint64 = 0x0004
+	EFIPciIOAttributeVGAMemory          uint64 = 0x0008
+	EFIPciIOAttributeVGAIO              uint64 = 0x0010
+	EFIPciIOAttributeIDEPrimaryIO       uint64 = 0x0020
+	EFIPciIOAttributeIDESecondaryIO     uint64 = 0x0040
 	EFIPciIOAttributeMemoryWriteCombine uint64 = 0x0080
-	EFIPciIOAttributeIO                  uint64 = 0x0100
-	EFIPciIOAttributeMemory              uint64 = 0x0200
-	EFIPciIOAttributeBusMaster           uint64 = 0x0400
-	EFIPciIOAttributeMemoryCached        uint64 = 0x0800
-	EFIPciIOAttributeMemoryDisable       uint64 = 0x1000
+	EFIPciIOAttributeIO                 uint64 = 0x0100
+	EFIPciIOAttributeMemory             uint64 = 0x0200
+	EFIPciIOAttributeBusMaster          uint64 = 0x0400
+	EFIPciIOAttributeMemoryCached       uint64 = 0x0800
+	EFIPciIOAttributeMemoryDisable      uint64 = 0x1000
 )
 
 // EFI_PCI_IO_PROTOCOL_GET_LOCATION returns the per-instance
@@ -155,18 +155,18 @@ type PciLocation struct {
 //	0x34  Capabilities Pointer (UINT8) — valid iff Status[CapList=bit4]
 //	0x3c  Interrupt Line, Interrupt Pin
 const (
-	PCICfgVendorID         = 0x00
-	PCICfgDeviceID         = 0x02
-	PCICfgCommand          = 0x04
-	PCICfgStatus           = 0x06
-	PCICfgRevisionID       = 0x08
-	PCICfgClassCode        = 0x09 // [3]UINT8: ProgIF/SubClass/BaseClass
-	PCICfgHeaderType       = 0x0e
-	PCICfgBAR0             = 0x10
-	PCICfgSubsystemVID     = 0x2c
-	PCICfgSubsystemID      = 0x2e
-	PCICfgCapabilitiesPtr  = 0x34
-	PCICfgInterruptLine    = 0x3c
+	PCICfgVendorID        = 0x00
+	PCICfgDeviceID        = 0x02
+	PCICfgCommand         = 0x04
+	PCICfgStatus          = 0x06
+	PCICfgRevisionID      = 0x08
+	PCICfgClassCode       = 0x09 // [3]UINT8: ProgIF/SubClass/BaseClass
+	PCICfgHeaderType      = 0x0e
+	PCICfgBAR0            = 0x10
+	PCICfgSubsystemVID    = 0x2c
+	PCICfgSubsystemID     = 0x2e
+	PCICfgCapabilitiesPtr = 0x34
+	PCICfgInterruptLine   = 0x3c
 )
 
 // PCI_STATUS_CAPABILITY_LIST is bit 4 of the Status register

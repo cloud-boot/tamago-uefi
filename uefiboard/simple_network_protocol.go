@@ -96,10 +96,10 @@ const (
 type EFISimpleNetworkState uint32
 
 const (
-	EFISimpleNetworkStopped      EFISimpleNetworkState = 0
-	EFISimpleNetworkStarted      EFISimpleNetworkState = 1
-	EFISimpleNetworkInitialized  EFISimpleNetworkState = 2
-	EFISimpleNetworkMaxState     EFISimpleNetworkState = 3
+	EFISimpleNetworkStopped     EFISimpleNetworkState = 0
+	EFISimpleNetworkStarted     EFISimpleNetworkState = 1
+	EFISimpleNetworkInitialized EFISimpleNetworkState = 2
+	EFISimpleNetworkMaxState    EFISimpleNetworkState = 3
 )
 
 // MaxMCastFilterCount is the spec-fixed size of the multicast filter

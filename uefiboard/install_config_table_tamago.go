@@ -54,11 +54,11 @@ func InstallConfigurationTable(guid EFI_GUID, table unsafe.Pointer) error {
 // Returns the firmware-chosen pool address on success.
 //
 // AllocatePool differs from AllocatePages in two ways:
-//   1. Size is in bytes, not 4 KiB pages — appropriate for sub-page
-//      allocations like the M8.6 DTB pool (typically ~10 KiB).
-//   2. The returned pointer is not page-aligned; the firmware's pool
-//      allocator picks any natural alignment (usually 8 bytes on
-//      LP64 UEFI).
+//  1. Size is in bytes, not 4 KiB pages — appropriate for sub-page
+//     allocations like the M8.6 DTB pool (typically ~10 KiB).
+//  2. The returned pointer is not page-aligned; the firmware's pool
+//     allocator picks any natural alignment (usually 8 bytes on
+//     LP64 UEFI).
 //
 // Caller frees via FreePool, or relies on ExitBootServices to release
 // EfiBootServicesData pool memory automatically (the M8.6 PublishDTB
