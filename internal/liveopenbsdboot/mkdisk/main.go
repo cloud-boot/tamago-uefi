@@ -202,7 +202,6 @@ func populate(root *memDisk, size int64, kernel []byte, bootConf string) error {
 		{"mkdir /etc", func() error { return fs.MkDir("/etc", 0o755) }},
 		{"write /etc/boot.conf", func() error { return fs.WriteFile("/etc/boot.conf", []byte(bootConf), 0o644) }},
 		{"write /bsd", func() error { return fs.WriteFile("/bsd", kernel, 0o755) }},
-		{"patch legacy superblock fields", func() error { return patchLegacyGeometry(root.b[sbOffsetUFS2:]) }},
 	}
 	for _, s := range steps {
 		if err := s.do(); err != nil {
@@ -216,38 +215,11 @@ func populate(root *memDisk, size int64, kernel []byte, bootConf string) error {
 // superblock.
 const sbOffsetUFS2 = 65536
 
-// patchLegacyGeometry fills the classic struct fs mask/shift fields that
-// go-ufs leaves zero (it derives them on the fly) but OpenBSD's boot-time
-// libsa uses directly: fs_bmask, fs_fmask, fs_fragshift, fs_qbmask and
-// fs_qfmask (sys/ufs/ffs/fs.h). With them zero blkoff() is always 0 and
-// every read after the first block returns the wrong bytes.
-//
-// Only the primary superblock is patched: efiboot's libsa reads nothing else
-// (ufs2.c opens SBLOCK_UFS2 only). fsck_ffs (setup.c) recomputes bmask, fmask,
-// qbmask and qfmask itself, but never fragshift. Its cmpsb() compares the
-// primary with the last alternate superblock; go-ufs v0.5.1 writes no
-// alternates, so fsck will report a mismatch whatever this patch does.
-func patchLegacyGeometry(sb []byte) error {
-	le := binary.LittleEndian
-	if len(sb) < 1376 || le.Uint32(sb[1372:]) != fsMagicUFS2 {
-		return errors.New("mkdisk: no UFS2 superblock (fs_magic) at 64 KiB")
-	}
-	bsize := le.Uint32(sb[48:])
-	fsize := le.Uint32(sb[52:])
-	frag := le.Uint32(sb[56:])
-	le.PutUint32(sb[72:], ^(bsize - 1))
-	le.PutUint32(sb[76:], ^(fsize - 1))
-	shift := uint32(0)
-	for f := frag; f > 1; f >>= 1 {
-		shift++
-	}
-	le.PutUint32(sb[96:], shift)
-	le.PutUint64(sb[1336:], uint64(bsize-1))
-	le.PutUint64(sb[1344:], uint64(fsize-1))
-	return nil
-}
-
 // fsMagicUFS2 is FS_UFS2_MAGIC (fs.h), stored at fs_magic, offset 1372.
+// Since go-filesystems/ufs v0.5.3, Mkfs writes the legacy mask/shift fields
+// (fs_bmask, fs_fmask, fs_fragshift, fs_qbmask, fs_qfmask) that OpenBSD's
+// boot-time libsa uses directly, so no post-Mkfs patch is needed; the test
+// pins the raw bytes.
 const fsMagicUFS2 = 0x19540119
 
 func run(miniroot, kernel, out, bootConf string) error {
