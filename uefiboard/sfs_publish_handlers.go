@@ -254,14 +254,14 @@ func sfsLoadDirents(slot *sfsFileHandleEntry, fs filesystem.Filesystem, path str
 // EFI_FILE_INFO (everything up to and including the FileName flexible
 // array's zeroth char). UEFI 2.10 §13.5.16:
 //
-//   UINT64 Size              //  0
-//   UINT64 FileSize          //  8
-//   UINT64 PhysicalSize      // 16
-//   EFI_TIME CreateTime      // 24 (16 bytes)
-//   EFI_TIME LastAccessTime  // 40
-//   EFI_TIME ModificationTime// 56
-//   UINT64 Attribute         // 72
-//   CHAR16 FileName[]        // 80
+//	UINT64 Size              //  0
+//	UINT64 FileSize          //  8
+//	UINT64 PhysicalSize      // 16
+//	EFI_TIME CreateTime      // 24 (16 bytes)
+//	EFI_TIME LastAccessTime  // 40
+//	EFI_TIME ModificationTime// 56
+//	UINT64 Attribute         // 72
+//	CHAR16 FileName[]        // 80
 //
 // → 80 bytes header + (len(name)+1)*2 CHAR16 trailer.
 const sfsFileInfoHeaderSize = 80
@@ -309,8 +309,8 @@ func sfsWriteFileInfo(dst []byte, name string, size uint64, attr uint64) (uint64
 // sfsOpenVolumeGo handles EFI_SIMPLE_FILE_SYSTEM_PROTOCOL.OpenVolume
 // (UEFI 2.10 §13.4.2):
 //
-//   EFI_STATUS OpenVolume(IN  EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *This,
-//                         OUT EFI_FILE_PROTOCOL              **Root);
+//	EFI_STATUS OpenVolume(IN  EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *This,
+//	                      OUT EFI_FILE_PROTOCOL              **Root);
 //
 // Behaviour: the SFS instance has a pre-allocated "root" EFI_FILE
 // vtable struct (built at PublishSFS time, path="/", isDir=true).
@@ -333,11 +333,11 @@ func sfsOpenVolumeGo(this uintptr, outRoot uintptr) uintptr {
 
 // sfsFileOpenGo handles EFI_FILE_PROTOCOL.Open (UEFI 2.10 §13.5.2).
 //
-//   EFI_STATUS Open(IN  EFI_FILE_PROTOCOL *This,
-//                   OUT EFI_FILE_PROTOCOL **NewHandle,
-//                   IN  CHAR16            *FileName,
-//                   IN  UINT64             OpenMode,
-//                   IN  UINT64             Attributes);
+//	EFI_STATUS Open(IN  EFI_FILE_PROTOCOL *This,
+//	                OUT EFI_FILE_PROTOCOL **NewHandle,
+//	                IN  CHAR16            *FileName,
+//	                IN  UINT64             OpenMode,
+//	                IN  UINT64             Attributes);
 func sfsFileOpenGo(this uintptr, outNew uintptr, fileName uintptr, openMode uintptr, attributes uintptr) uintptr {
 	parent, _, ok := sfsFileHandleLookup(this)
 	if !ok {
@@ -354,7 +354,7 @@ func sfsFileOpenGo(this uintptr, outNew uintptr, fileName uintptr, openMode uint
 	mode := uint64(openMode)
 	// Sprint 2B: read-only. Any write/create bit is rejected before we
 	// even resolve the path.
-	if (mode & sfsFileModeWrite) != 0 || (mode & sfsFileModeCreate) != 0 {
+	if (mode&sfsFileModeWrite) != 0 || (mode&sfsFileModeCreate) != 0 {
 		return sfsEFIWriteProtected
 	}
 	if (mode & sfsFileModeRead) == 0 {
@@ -439,9 +439,9 @@ func sfsFileDeleteGo(this uintptr) uintptr {
 
 // sfsFileReadGo handles EFI_FILE_PROTOCOL.Read (UEFI 2.10 §13.5.5).
 //
-//   EFI_STATUS Read(IN     EFI_FILE_PROTOCOL *This,
-//                   IN OUT UINTN             *BufferSize,
-//                   OUT    VOID              *Buffer);
+//	EFI_STATUS Read(IN     EFI_FILE_PROTOCOL *This,
+//	                IN OUT UINTN             *BufferSize,
+//	                OUT    VOID              *Buffer);
 //
 // For a regular file: lazy-load the backing bytes once (cached on the
 // handle), then copy min(remaining, *bufferSize) bytes from current

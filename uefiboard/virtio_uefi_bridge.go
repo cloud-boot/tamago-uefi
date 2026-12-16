@@ -113,10 +113,10 @@ func (r *readerAdapter) ReadConfig32(off uint8) (uint32, error) { return r.readU
 //
 // (Routed through go-virtio/net to keep one source of truth.)
 const (
-	VirtioNetCfgOffsetMAC                = 0
-	VirtioNetCfgOffsetStatus             = 6
-	VirtioNetCfgOffsetMaxVirtqueuePairs  = 8
-	VirtioNetCfgOffsetMTU                = 10
+	VirtioNetCfgOffsetMAC               = 0
+	VirtioNetCfgOffsetStatus            = 6
+	VirtioNetCfgOffsetMaxVirtqueuePairs = 8
+	VirtioNetCfgOffsetMTU               = 10
 )
 
 // VirtioMACLen preserves the pre-migration constant name.
