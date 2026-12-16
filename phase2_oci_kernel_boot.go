@@ -561,21 +561,21 @@ const kernelBootVmlinuzName = "boot/vmlinuz"
 // when kernelBootTargetRef AND kernelBootCmdline are both non-empty.
 //
 // Flow:
-//   1. Bring up virtio-net + DHCP + ministack roots (same as MODE A).
-//   2. Resolve the multi-arch index and pick the per-arch manifest.
-//   3. Stream the first (only) layer through SHA-256 verification.
-//   4. gunzip + tar-walk to extract `boot/vmlinuz`.
-//   5. Verify PE32+ MZ magic.
-//   6. LoadImage the vmlinuz bytes.
-//   7. SetLoadOptions(kernelBootCmdline) on the child image handle —
-//      the Linux EFI-stub reads it from LoadedImageProtocol.LoadOptions
-//      to populate the command line.
-//   8. InheritParentDeviceHandle — the kernel EFI-stub reads the
-//      initrd via the cmdline `initrd=<path>` token resolved against
-//      the parent ESP DeviceHandle we just copied in. The runner
-//      stages `initrd.gz` on the ESP before boot. This replaces the
-//      M8.2..M8.14 LoadFile2 publish path (deleted in M8.16).
-//   9. StartImage transfers control to the kernel EFI-stub.
+//  1. Bring up virtio-net + DHCP + ministack roots (same as MODE A).
+//  2. Resolve the multi-arch index and pick the per-arch manifest.
+//  3. Stream the first (only) layer through SHA-256 verification.
+//  4. gunzip + tar-walk to extract `boot/vmlinuz`.
+//  5. Verify PE32+ MZ magic.
+//  6. LoadImage the vmlinuz bytes.
+//  7. SetLoadOptions(kernelBootCmdline) on the child image handle —
+//     the Linux EFI-stub reads it from LoadedImageProtocol.LoadOptions
+//     to populate the command line.
+//  8. InheritParentDeviceHandle — the kernel EFI-stub reads the
+//     initrd via the cmdline `initrd=<path>` token resolved against
+//     the parent ESP DeviceHandle we just copied in. The runner
+//     stages `initrd.gz` on the ESP before boot. This replaces the
+//     M8.2..M8.14 LoadFile2 publish path (deleted in M8.16).
+//  9. StartImage transfers control to the kernel EFI-stub.
 //
 // Expected M8.3 outcome on arm64: the kernel EFI-stub initialises,
 // prints "Booting Linux on physical CPU 0x...", "Linux version ..."
@@ -994,10 +994,10 @@ var errVmlinuzNotFound = errorString("vmlinuz entry not found in tar.gz layer")
 //
 // Pipeline shape (R-M8.3b — single thread, no goroutine, no io.Pipe):
 //
-//   FetchBlobStream --writes-> bytes.Buffer (full layer, SHA-256-verified)
-//                              bytes.NewReader -> gzip.Reader -> tar.Reader
-//                                                                       |
-//                                            (when name matches) -> firmware-pages writer
+//	FetchBlobStream --writes-> bytes.Buffer (full layer, SHA-256-verified)
+//	                           bytes.NewReader -> gzip.Reader -> tar.Reader
+//	                                                                    |
+//	                                         (when name matches) -> firmware-pages writer
 //
 // Why not io.Pipe + a producer goroutine? TamaGo+UEFI has no async
 // preemption: the producer goroutine never runs while the consumer
@@ -1009,9 +1009,9 @@ var errVmlinuzNotFound = errorString("vmlinuz entry not found in tar.gz layer")
 //   - Compressed layer in bytes.Buffer:    ~22 MiB.
 //   - gzip.Reader sliding window:          ~32 KiB.
 //   - Decompressed vmlinuz in firmware:    ~53 MiB (EfiLoaderData,
-//                                          OUTSIDE the Go heap).
+//     OUTSIDE the Go heap).
 //   - Working margin (TLS, ministack, OCI client, SHA-256 state):
-//                                          ~50 MiB.
+//     ~50 MiB.
 //
 // Returns (vmlinuz-slice-into-firmware-memory, streamed-byte-count, err).
 // The returned slice's backing memory is owned by Boot Services and

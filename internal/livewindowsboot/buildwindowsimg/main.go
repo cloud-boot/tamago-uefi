@@ -5,33 +5,33 @@
 // Sprint 4+ live runner. SCAFFOLDING ONLY this sprint — the real
 // pipeline is gated on three not-yet-shipped pieces:
 //
-//   1. A pre-built BCD store extracted from a reference Windows
-//      install (Sprint 4.1 — see -bcd flag).
-//   2. A real NTFS image carrying the Windows rootfs (Sprint 4 OOS;
-//      go-filesystems/ntfs is NTFSIMG1 synthetic format, not real
-//      NTFS, so we can't mint a writable rootfs Go-side yet).
-//   3. NTFS DXE driver injection into OVMF (Sprint 4.3 — or a Go
-//      port via go-filesystems/ntfs once it grows real on-disk
-//      support).
+//  1. A pre-built BCD store extracted from a reference Windows
+//     install (Sprint 4.1 — see -bcd flag).
+//  2. A real NTFS image carrying the Windows rootfs (Sprint 4 OOS;
+//     go-filesystems/ntfs is NTFSIMG1 synthetic format, not real
+//     NTFS, so we can't mint a writable rootfs Go-side yet).
+//  3. NTFS DXE driver injection into OVMF (Sprint 4.3 — or a Go
+//     port via go-filesystems/ntfs once it grows real on-disk
+//     support).
 //
 // What this tool DOES today: lay down the wire layout for a sprint-4.1
 // PoC — PMBR + GPT with three Windows-typed partitions, each populated
 // only if a corresponding raw bytes file is supplied:
 //
-//   Partition 1: Microsoft Reserved (MSR), type
-//                E3C9E316-0B5C-4DB8-817D-F92DF00215AE.
-//                Always present, 16 MiB, zero-filled (Microsoft setup
-//                creates this and modern Windows installs expect it).
+//	Partition 1: Microsoft Reserved (MSR), type
+//	             E3C9E316-0B5C-4DB8-817D-F92DF00215AE.
+//	             Always present, 16 MiB, zero-filled (Microsoft setup
+//	             creates this and modern Windows installs expect it).
 //
-//   Partition 2: EFI System Partition (FAT32, type
-//                C12A7328-F81F-11D2-BA4B-00A0C93EC93B), populated from
-//                the -fat32 input. Contains \EFI\Microsoft\Boot\
-//                bootmgfw.efi + BCD.
+//	Partition 2: EFI System Partition (FAT32, type
+//	             C12A7328-F81F-11D2-BA4B-00A0C93EC93B), populated from
+//	             the -fat32 input. Contains \EFI\Microsoft\Boot\
+//	             bootmgfw.efi + BCD.
 //
-//   Partition 3: Microsoft Basic Data (MBD, type
-//                EBD0A0A2-B9E5-4433-87C0-68B6B72699C7), populated from
-//                the -ntfs input bytes (when supplied). This is where
-//                the C:\ NTFS volume lives in a real Windows install.
+//	Partition 3: Microsoft Basic Data (MBD, type
+//	             EBD0A0A2-B9E5-4433-87C0-68B6B72699C7), populated from
+//	             the -ntfs input bytes (when supplied). This is where
+//	             the C:\ NTFS volume lives in a real Windows install.
 //
 // Usage (sprint 4.1 PoC — not yet wired into run.sh):
 //
@@ -322,7 +322,7 @@ type gptHeaderParams struct {
 func writeGPTHeader(buf []byte, p *gptHeaderParams) {
 	copy(buf[0:8], []byte("EFI PART"))
 	binary.LittleEndian.PutUint32(buf[8:12], 0x00010000) // Revision 1.0
-	binary.LittleEndian.PutUint32(buf[12:16], 92)         // HeaderSize
+	binary.LittleEndian.PutUint32(buf[12:16], 92)        // HeaderSize
 	// HeaderCRC at 16:20 (set later by fixGPTCRC)
 	// Reserved 20:24
 	binary.LittleEndian.PutUint64(buf[24:32], p.currentLBA)

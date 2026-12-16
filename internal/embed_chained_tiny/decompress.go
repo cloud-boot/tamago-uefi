@@ -43,12 +43,12 @@ var ErrUnknownVariant = errors.New("embed_chained_tiny: unknown variant")
 // largest-to-smallest so the FAIL band (if any) shows up at the top
 // and a sequence of consecutive PASSes follows — easy to read.
 //
-//   C    : TamaGo PIE, ~1.7 MiB
-//   Z2M  : hand-rolled PE32+, padded to 2 MiB (largest hand-asm probe)
-//   Z1M  : hand-rolled PE32+, padded to 1 MiB
-//   Z64K : hand-rolled PE32+, padded to 64 KiB
-//   Z    : hand-rolled PE32+, ~1 KiB (the absolute floor)
-//   A, B : skipped (not embedded in amd64 build — see tiny_amd64.go)
+//	C    : TamaGo PIE, ~1.7 MiB
+//	Z2M  : hand-rolled PE32+, padded to 2 MiB (largest hand-asm probe)
+//	Z1M  : hand-rolled PE32+, padded to 1 MiB
+//	Z64K : hand-rolled PE32+, padded to 64 KiB
+//	Z    : hand-rolled PE32+, ~1 KiB (the absolute floor)
+//	A, B : skipped (not embedded in amd64 build — see tiny_amd64.go)
 func Variants() []string {
 	return []string{VariantA, VariantB, VariantC, VariantZ2M, VariantZ1M, VariantZ64K, VariantZ}
 }

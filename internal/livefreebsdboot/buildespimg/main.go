@@ -6,16 +6,16 @@
 //
 // Two modes:
 //
-//	1. Sprint 1.2: ESP-only — single FAT16 partition containing the
-//	   FreeBSD loader.efi at \EFI\BOOT\BOOTX64.EFI.
+//  1. Sprint 1.2: ESP-only — single FAT16 partition containing the
+//     FreeBSD loader.efi at \EFI\BOOT\BOOTX64.EFI.
 //
-//	2. Sprint 2C-Integration: ESP + UFS — second partition is a
-//	   freshly-minted UFS2 filesystem (via go-filesystems/ufs.Mkfs)
-//	   populated from a `bootroot.tar` produced by the extractufs
-//	   sibling. The bootroot tar carries /boot/kernel/kernel + the
-//	   virtio kmod set + a synthetic /boot/loader.conf, ~30 MiB
-//	   uncompressed. loader.efi finds the kernel via the EFI SFS that
-//	   the publish-side trampoline exposes over this UFS partition.
+//  2. Sprint 2C-Integration: ESP + UFS — second partition is a
+//     freshly-minted UFS2 filesystem (via go-filesystems/ufs.Mkfs)
+//     populated from a `bootroot.tar` produced by the extractufs
+//     sibling. The bootroot tar carries /boot/kernel/kernel + the
+//     virtio kmod set + a synthetic /boot/loader.conf, ~30 MiB
+//     uncompressed. loader.efi finds the kernel via the EFI SFS that
+//     the publish-side trampoline exposes over this UFS partition.
 //
 // Wire layout (sectors are 512 bytes):
 //
@@ -143,11 +143,11 @@ func main() {
 
 	// UFS partition (optional).
 	var (
-		ufsBytes        []byte
-		ufsStartLBA     uint64
-		ufsEndLBA       uint64
-		ufsPartGUIDVal  [16]byte
-		ufsLen          int64
+		ufsBytes       []byte
+		ufsStartLBA    uint64
+		ufsEndLBA      uint64
+		ufsPartGUIDVal [16]byte
+		ufsLen         int64
 	)
 	if *ufsTar != "" {
 		// Size the UFS partition.

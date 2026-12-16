@@ -47,10 +47,10 @@ import (
 
 func main() {
 	var (
-		imagePath  = flag.String("image", "/tmp/genufs/ufs2-fresh.img", "UFS2 image to verify")
-		stagePath  = flag.String("stage", "/tmp/genufs/stage", "staging tree used as the makefs source (for kernel size cross-check)")
-		wantLabel  = flag.String("label", "rootfs", "expected UFS volume label")
-		quiet      = flag.Bool("quiet", false, "only print on failure")
+		imagePath = flag.String("image", "/tmp/genufs/ufs2-fresh.img", "UFS2 image to verify")
+		stagePath = flag.String("stage", "/tmp/genufs/stage", "staging tree used as the makefs source (for kernel size cross-check)")
+		wantLabel = flag.String("label", "rootfs", "expected UFS volume label")
+		quiet     = flag.Bool("quiet", false, "only print on failure")
 	)
 	flag.Parse()
 

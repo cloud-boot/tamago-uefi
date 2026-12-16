@@ -239,8 +239,8 @@ func TestEmbedInitBinarySizeRange(t *testing.T) {
 
 	body := findCPIOFileBody(t, raw, "init")
 	const (
-		minBytes = 500 * 1024       // >> any shell-script fixture
-		maxBytes = 5 * 1024 * 1024  // EFI-inline budget guardrail
+		minBytes = 500 * 1024      // >> any shell-script fixture
+		maxBytes = 5 * 1024 * 1024 // EFI-inline budget guardrail
 	)
 	if len(body) < minBytes || len(body) > maxBytes {
 		t.Errorf("/init body size = %d bytes, want in [%d, %d]",

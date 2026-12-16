@@ -7,18 +7,18 @@
 //
 // Lifecycle:
 //
-//   1. UEFI firmware enters cpuinit_<arch>.s with
-//      (ImageHandle, EFI_SYSTEM_TABLE*) — same handoff as the parent.
-//   2. cpuinit captures ConOut, sets up RamStart, and jumps to
-//      runtime.rt0 to bring the Go runtime up.
-//   3. main() wires goos.Exit to gBS->Exit (via
-//      uefiboard.WireExitToFirmware) so that when main returns the
-//      runtime's exit path lands in firmware, not in the TamaGo
-//      spin-halt.
-//   4. main() prints the distinctive M8.0 banner to ConOut.
-//   5. main() returns. runtime.exit calls our goos.Exit, which
-//      calls gBS->Exit(0, EFI_SUCCESS), and control resumes in the
-//      parent's matching StartImage call.
+//  1. UEFI firmware enters cpuinit_<arch>.s with
+//     (ImageHandle, EFI_SYSTEM_TABLE*) — same handoff as the parent.
+//  2. cpuinit captures ConOut, sets up RamStart, and jumps to
+//     runtime.rt0 to bring the Go runtime up.
+//  3. main() wires goos.Exit to gBS->Exit (via
+//     uefiboard.WireExitToFirmware) so that when main returns the
+//     runtime's exit path lands in firmware, not in the TamaGo
+//     spin-halt.
+//  4. main() prints the distinctive M8.0 banner to ConOut.
+//  5. main() returns. runtime.exit calls our goos.Exit, which
+//     calls gBS->Exit(0, EFI_SUCCESS), and control resumes in the
+//     parent's matching StartImage call.
 //
 // Build:
 //

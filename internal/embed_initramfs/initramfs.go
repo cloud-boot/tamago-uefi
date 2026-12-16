@@ -8,7 +8,7 @@
 // LINUX_EFI_INITRD_MEDIA_GUID and proceeds past the no-initrd
 // DataAbort observed at the M8.3 acceptance gate.
 //
-// Per-arch fan-out
+// # Per-arch fan-out
 //
 // Until M8.10 a single arm64 cpio.gz was embedded. M8.11/M8.12 brought
 // riscv64 + loong64 live; the kernel for each arch unpacks the

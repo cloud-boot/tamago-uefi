@@ -87,20 +87,20 @@ const (
 // EDK2 packs `BOOLEAN` as `UINT8` and `EFI_LBA` as `UINT64`. On-the-wire
 // layout (with explicit alignment padding shown):
 //
-//	  0  UINT32   MediaId
-//	  4  BOOLEAN  RemovableMedia
-//	  5  BOOLEAN  MediaPresent
-//	  6  BOOLEAN  LogicalPartition
-//	  7  BOOLEAN  ReadOnly
-//	  8  BOOLEAN  WriteCaching
-//	  9  (pad to 4-byte align BlockSize)
-//	 12  UINT32   BlockSize
-//	 16  UINT32   IoAlign
-//	 20  (pad to 8-byte align LastBlock)
-//	 24  EFI_LBA  LastBlock
-//	 32  EFI_LBA  LowestAlignedLba          (rev2+)
-//	 40  UINT32   LogicalBlocksPerPhysicalBlock (rev2+)
-//	 44  UINT32   OptimalTransferLengthGranularity (rev3+)
+//	 0  UINT32   MediaId
+//	 4  BOOLEAN  RemovableMedia
+//	 5  BOOLEAN  MediaPresent
+//	 6  BOOLEAN  LogicalPartition
+//	 7  BOOLEAN  ReadOnly
+//	 8  BOOLEAN  WriteCaching
+//	 9  (pad to 4-byte align BlockSize)
+//	12  UINT32   BlockSize
+//	16  UINT32   IoAlign
+//	20  (pad to 8-byte align LastBlock)
+//	24  EFI_LBA  LastBlock
+//	32  EFI_LBA  LowestAlignedLba          (rev2+)
+//	40  UINT32   LogicalBlocksPerPhysicalBlock (rev2+)
+//	44  UINT32   OptimalTransferLengthGranularity (rev3+)
 //
 // Total size: 48 bytes (with the rev2/rev3 trailing fields). On a
 // rev1 device firmware MAY still allocate 48 bytes and leave the

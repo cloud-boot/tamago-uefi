@@ -75,7 +75,7 @@ func runOneVariant(v string) {
 		return
 	}
 	if err != nil {
-		println("phase2-efi-tiny-handover: variant=" + v + " Decompress FAILED:", err.Error())
+		println("phase2-efi-tiny-handover: variant="+v+" Decompress FAILED:", err.Error())
 		println("phase2-efi-tiny-handover: variant=" + v + " RESULT=FAIL")
 		return
 	}
@@ -89,7 +89,7 @@ func runOneVariant(v string) {
 
 	handle, err := uefiboard.LoadImage(payload)
 	if err != nil {
-		println("phase2-efi-tiny-handover: variant=" + v + " LoadImage FAILED:", err.Error())
+		println("phase2-efi-tiny-handover: variant="+v+" LoadImage FAILED:", err.Error())
 		println("phase2-efi-tiny-handover: variant=" + v + " RESULT=FAIL")
 		return
 	}
@@ -108,7 +108,7 @@ func runOneVariant(v string) {
 	status, sErr := uefiboard.StartImage(handle)
 	println("phase2-efi-tiny-handover: variant=" + v + " StartImage returned exit_status=" + hexUintptrTiny(status))
 	if sErr != nil {
-		println("phase2-efi-tiny-handover: variant=" + v + " child reported non-success:", sErr.Error())
+		println("phase2-efi-tiny-handover: variant="+v+" child reported non-success:", sErr.Error())
 	}
 
 	// Same UnloadImage policy as the M8.0 probe: only call it when
@@ -117,7 +117,7 @@ func runOneVariant(v string) {
 	// UnloadImage would return EFI_INVALID_PARAMETER).
 	if status != 0 {
 		if err := uefiboard.UnloadImage(handle); err != nil {
-			println("phase2-efi-tiny-handover: variant=" + v + " UnloadImage warning:", err.Error())
+			println("phase2-efi-tiny-handover: variant="+v+" UnloadImage warning:", err.Error())
 		}
 	}
 

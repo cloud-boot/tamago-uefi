@@ -235,5 +235,3 @@ func virtioCapTypeName(t uint8) string {
 	}
 	return "Type?"
 }
-
-
