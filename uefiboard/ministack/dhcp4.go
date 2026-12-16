@@ -92,18 +92,18 @@ const (
 
 // DHCP option codes ministack knows about.
 const (
-	dhcp4OptPad            uint8 = 0
-	dhcp4OptSubnetMask     uint8 = 1
-	dhcp4OptRouter         uint8 = 3
-	dhcp4OptDNS            uint8 = 6
-	dhcp4OptRequestedIP    uint8 = 50
-	dhcp4OptLeaseTime      uint8 = 51
-	dhcp4OptMessageType    uint8 = 53
-	dhcp4OptServerID       uint8 = 54
-	dhcp4OptParameterList  uint8 = 55
-	dhcp4OptClientID       uint8 = 61
-	dhcp4OptBootfileName   uint8 = 67
-	dhcp4OptEnd            uint8 = 255
+	dhcp4OptPad           uint8 = 0
+	dhcp4OptSubnetMask    uint8 = 1
+	dhcp4OptRouter        uint8 = 3
+	dhcp4OptDNS           uint8 = 6
+	dhcp4OptRequestedIP   uint8 = 50
+	dhcp4OptLeaseTime     uint8 = 51
+	dhcp4OptMessageType   uint8 = 53
+	dhcp4OptServerID      uint8 = 54
+	dhcp4OptParameterList uint8 = 55
+	dhcp4OptClientID      uint8 = 61
+	dhcp4OptBootfileName  uint8 = 67
+	dhcp4OptEnd           uint8 = 255
 )
 
 // Errors emitted by DHCP4Acquire.

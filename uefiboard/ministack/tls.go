@@ -87,6 +87,11 @@ func TLSClockFloor() time.Time {
 	return time.Unix(tlsClockFloorUnix, 0)
 }
 
+// tlsNow is the wall-clock read behind tlsTimeFunc. It is a variable
+// only so a test can stand in for a platform whose clock starts at
+// 1970 (tamago/UEFI), which the host never is.
+var tlsNow = time.Now
+
 // tlsTimeFunc is the implementation of `tls.Config.Time`. It
 // returns max(time.Now(), TLSClockFloor()) so:
 //
@@ -99,7 +104,7 @@ func TLSClockFloor() time.Time {
 // NotAfter, time.Now() exceeds the floor, the floor doesn't apply,
 // and verification fails — the desired behaviour.
 func tlsTimeFunc() time.Time {
-	now := time.Now()
+	now := tlsNow()
 	floor := TLSClockFloor()
 	if now.Before(floor) {
 		return floor
@@ -139,13 +144,13 @@ func NewTLSConfig(serverName string) (*tls.Config, error) {
 //
 // Sequence (per attempt):
 //
-//   1. Parse `host` as an IPv4 literal; if not, ResolveA via the
-//      supplied DNS server.
-//   2. DialTCP4 to the resolved IP + port (timeout applies).
-//   3. tls.Client(conn, NewTLSConfig(host)).
-//   4. Handshake with the same timeout (deadline set on the
-//      underlying TCP conn so the handshake's inline reads honour it).
-//   5. On any error, close the TCP conn and surface the error.
+//  1. Parse `host` as an IPv4 literal; if not, ResolveA via the
+//     supplied DNS server.
+//  2. DialTCP4 to the resolved IP + port (timeout applies).
+//  3. tls.Client(conn, NewTLSConfig(host)).
+//  4. Handshake with the same timeout (deadline set on the
+//     underlying TCP conn so the handshake's inline reads honour it).
+//  5. On any error, close the TCP conn and surface the error.
 //
 // `timeout` is the wall-clock cap for the WHOLE dial-+-handshake
 // sequence per attempt (not per-stage, not cumulative across retries),
