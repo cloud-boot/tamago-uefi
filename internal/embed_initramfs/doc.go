@@ -7,7 +7,7 @@
 // LINUX_EFI_INITRD_MEDIA_GUID and proceeds past the no-initrd
 // DataAbort observed at the M8.3 acceptance gate.
 //
-// Why an embed and not OCI streaming
+// # Why an embed and not OCI streaming
 //
 // The OCI streaming path is exercised separately for the kernel
 // layer (siderolabs/kernel — see phase2_oci_kernel_boot.go). For the
@@ -56,6 +56,7 @@
 //     -ldflags='-s -w' produces a deterministic static ELF /init
 //   - LC_ALL=C sort gives a deterministic cpio entry order
 //   - gzip -n drops mtime/filename from the gzip header
+//
 // Result: bit-reproducible initramfs.cpio.gz for a fixed Go
 // toolchain version.
 //

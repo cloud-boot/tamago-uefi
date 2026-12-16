@@ -16,21 +16,21 @@
 //
 // "Option 2" sidesteps the in-RAM mapping question entirely:
 //
-//   1. HandleProtocol(EFI_LOADED_IMAGE_PROTOCOL) on our own image
-//      handle -> LoadedImage.DeviceHandle + LoadedImage.FilePath.
-//   2. HandleProtocol(EFI_SIMPLE_FILE_SYSTEM_PROTOCOL) on
-//      DeviceHandle -> sfs->OpenVolume(&root).
-//   3. Walk the FilePath DevicePath chain, accumulating FilePath
-//      (Media/0x04) UTF-16 components into a single path string
-//      (e.g. "\EFI\BOOT\BOOTX64.EFI").
-//   4. root->Open(path, EFI_FILE_MODE_READ, 0) -> EFI_FILE_PROTOCOL*
-//   5. file->GetInfo(EFI_FILE_INFO_GUID, &size, &info) to read the size.
-//   6. AllocatePool(size) -> buffer.
-//   7. file->Read(&size, buffer) to slurp the whole file into RAM.
-//   8. Close file + close root.
-//   9. Parse the buffer as a PE32+, find `.payload` at its on-disk
-//      offset (PointerToRawData), validate CBP0, decompress, chain
-//      via gBS->LoadImage + gBS->StartImage.
+//  1. HandleProtocol(EFI_LOADED_IMAGE_PROTOCOL) on our own image
+//     handle -> LoadedImage.DeviceHandle + LoadedImage.FilePath.
+//  2. HandleProtocol(EFI_SIMPLE_FILE_SYSTEM_PROTOCOL) on
+//     DeviceHandle -> sfs->OpenVolume(&root).
+//  3. Walk the FilePath DevicePath chain, accumulating FilePath
+//     (Media/0x04) UTF-16 components into a single path string
+//     (e.g. "\EFI\BOOT\BOOTX64.EFI").
+//  4. root->Open(path, EFI_FILE_MODE_READ, 0) -> EFI_FILE_PROTOCOL*
+//  5. file->GetInfo(EFI_FILE_INFO_GUID, &size, &info) to read the size.
+//  6. AllocatePool(size) -> buffer.
+//  7. file->Read(&size, buffer) to slurp the whole file into RAM.
+//  8. Close file + close root.
+//  9. Parse the buffer as a PE32+, find `.payload` at its on-disk
+//     offset (PointerToRawData), validate CBP0, decompress, chain
+//     via gBS->LoadImage + gBS->StartImage.
 //
 // Because step 7 reads from disk (the SimpleFileSystem layer
 // understands the FAT filesystem on the ESP), we recover the FULL

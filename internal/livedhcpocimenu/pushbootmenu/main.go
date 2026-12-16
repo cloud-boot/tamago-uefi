@@ -10,15 +10,16 @@
 //
 // Wire shape (matches what the M9.0 probe expects):
 //
-//   manifest
-//     mediaType:    application/vnd.oci.image.manifest.v1+json
-//     artifactType: application/vnd.cloud-boot.bootmenu.v1
-//     config:       application/vnd.oci.empty.v1+json   ({} — 2 bytes)
-//     layers[0]:    application/vnd.cloud-boot.bootmenu.hcl.v1
-//                   (raw HCL bytes, NOT gzipped, NOT tar-wrapped)
+//	manifest
+//	  mediaType:    application/vnd.oci.image.manifest.v1+json
+//	  artifactType: application/vnd.cloud-boot.bootmenu.v1
+//	  config:       application/vnd.oci.empty.v1+json   ({} — 2 bytes)
+//	  layers[0]:    application/vnd.cloud-boot.bootmenu.hcl.v1
+//	                (raw HCL bytes, NOT gzipped, NOT tar-wrapped)
 //
 // Usage:
-//   pushbootmenu -src bootconfig.hcl -dst ttl.sh/cloudboot-m90-XXXX:24h
+//
+//	pushbootmenu -src bootconfig.hcl -dst ttl.sh/cloudboot-m90-XXXX:24h
 //
 // Anonymous push only — ttl.sh accepts any tag without auth, and
 // that's the only destination M9.0 live testing needs. (ghcr.io would
@@ -37,8 +38,8 @@ import (
 	"strings"
 
 	"github.com/opencontainers/go-digest"
-	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 	specsgo "github.com/opencontainers/image-spec/specs-go"
+	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 )
 
 const (

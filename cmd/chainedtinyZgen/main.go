@@ -48,15 +48,15 @@ const (
 	// (0x200) = 0x400 file bytes. In-memory it occupies
 	// sectionAlign (0x1000) for headers + sectionAlign (0x1000) for
 	// .text = 0x2000.
-	headersSize = fileAlign      // 0x200
-	textOffset  = fileAlign      // .text raw data at file offset 0x200
-	textRVA     = sectionAlign   // .text RVA = 0x1000 (one full section align past base)
+	headersSize = fileAlign        // 0x200
+	textOffset  = fileAlign        // .text raw data at file offset 0x200
+	textRVA     = sectionAlign     // .text RVA = 0x1000 (one full section align past base)
 	sizeOfImage = 2 * sectionAlign // 0x2000
 
 	// PE constants we hard-wire.
-	machineAMD64           = 0x8664
+	machineAMD64            = 0x8664
 	subsystemEFIApplication = 10
-	magicPE32Plus          = 0x20b
+	magicPE32Plus           = 0x20b
 
 	// IMAGE_FILE_* characteristics.
 	fileCharExecutableImage = 0x0002
@@ -64,9 +64,9 @@ const (
 	fileCharDebugStripped   = 0x0200
 
 	// IMAGE_SCN_* characteristics for .text.
-	scnCntCode      = 0x00000020
-	scnMemExecute   = 0x20000000
-	scnMemRead      = 0x40000000
+	scnCntCode    = 0x00000020
+	scnMemExecute = 0x20000000
+	scnMemRead    = 0x40000000
 )
 
 func main() {
@@ -109,60 +109,60 @@ func main() {
 
 	// --- IMAGE_FILE_HEADER @ 0x44 (20 B) ----------------------------------
 	off := 0x44
-	binary.LittleEndian.PutUint16(buf[off+0:], machineAMD64)         // Machine
-	binary.LittleEndian.PutUint16(buf[off+2:], 1)                    // NumberOfSections
-	binary.LittleEndian.PutUint32(buf[off+4:], 0)                    // TimeDateStamp
-	binary.LittleEndian.PutUint32(buf[off+8:], 0)                    // PointerToSymbolTable
-	binary.LittleEndian.PutUint32(buf[off+12:], 0)                   // NumberOfSymbols
-	binary.LittleEndian.PutUint16(buf[off+16:], 240)                 // SizeOfOptionalHeader (PE32+ standard)
+	binary.LittleEndian.PutUint16(buf[off+0:], machineAMD64) // Machine
+	binary.LittleEndian.PutUint16(buf[off+2:], 1)            // NumberOfSections
+	binary.LittleEndian.PutUint32(buf[off+4:], 0)            // TimeDateStamp
+	binary.LittleEndian.PutUint32(buf[off+8:], 0)            // PointerToSymbolTable
+	binary.LittleEndian.PutUint32(buf[off+12:], 0)           // NumberOfSymbols
+	binary.LittleEndian.PutUint16(buf[off+16:], 240)         // SizeOfOptionalHeader (PE32+ standard)
 	binary.LittleEndian.PutUint16(buf[off+18:],
 		fileCharExecutableImage|fileCharLargeAddrAware|fileCharDebugStripped) // Characteristics
 
 	// --- IMAGE_OPTIONAL_HEADER64 @ 0x58 (240 B) ---------------------------
 	off = 0x58
-	binary.LittleEndian.PutUint16(buf[off+0:], magicPE32Plus)        // Magic
-	buf[off+2] = 14                                                   // MajorLinkerVersion
-	buf[off+3] = 0                                                    // MinorLinkerVersion
-	binary.LittleEndian.PutUint32(buf[off+4:], uint32(textRaw))      // SizeOfCode (padded sector(s))
-	binary.LittleEndian.PutUint32(buf[off+8:], 0)                    // SizeOfInitializedData
-	binary.LittleEndian.PutUint32(buf[off+12:], 0)                   // SizeOfUninitializedData
-	binary.LittleEndian.PutUint32(buf[off+16:], textRVA)             // AddressOfEntryPoint (start of .text RVA)
-	binary.LittleEndian.PutUint32(buf[off+20:], textRVA)             // BaseOfCode
-	binary.LittleEndian.PutUint64(buf[off+24:], imageBase)           // ImageBase
-	binary.LittleEndian.PutUint32(buf[off+32:], sectionAlign)        // SectionAlignment
-	binary.LittleEndian.PutUint32(buf[off+36:], fileAlign)           // FileAlignment
-	binary.LittleEndian.PutUint16(buf[off+40:], 4)                   // MajorOperatingSystemVersion
-	binary.LittleEndian.PutUint16(buf[off+42:], 0)                   // MinorOperatingSystemVersion
-	binary.LittleEndian.PutUint16(buf[off+44:], 0)                   // MajorImageVersion
-	binary.LittleEndian.PutUint16(buf[off+46:], 0)                   // MinorImageVersion
-	binary.LittleEndian.PutUint16(buf[off+48:], 4)                   // MajorSubsystemVersion
-	binary.LittleEndian.PutUint16(buf[off+50:], 0)                   // MinorSubsystemVersion
-	binary.LittleEndian.PutUint32(buf[off+52:], 0)                   // Win32VersionValue
-	binary.LittleEndian.PutUint32(buf[off+56:], uint32(totalImgSize)) // SizeOfImage
-	binary.LittleEndian.PutUint32(buf[off+60:], headersSize)         // SizeOfHeaders
-	binary.LittleEndian.PutUint32(buf[off+64:], 0)                   // CheckSum (firmware doesn't verify)
+	binary.LittleEndian.PutUint16(buf[off+0:], magicPE32Plus)            // Magic
+	buf[off+2] = 14                                                      // MajorLinkerVersion
+	buf[off+3] = 0                                                       // MinorLinkerVersion
+	binary.LittleEndian.PutUint32(buf[off+4:], uint32(textRaw))          // SizeOfCode (padded sector(s))
+	binary.LittleEndian.PutUint32(buf[off+8:], 0)                        // SizeOfInitializedData
+	binary.LittleEndian.PutUint32(buf[off+12:], 0)                       // SizeOfUninitializedData
+	binary.LittleEndian.PutUint32(buf[off+16:], textRVA)                 // AddressOfEntryPoint (start of .text RVA)
+	binary.LittleEndian.PutUint32(buf[off+20:], textRVA)                 // BaseOfCode
+	binary.LittleEndian.PutUint64(buf[off+24:], imageBase)               // ImageBase
+	binary.LittleEndian.PutUint32(buf[off+32:], sectionAlign)            // SectionAlignment
+	binary.LittleEndian.PutUint32(buf[off+36:], fileAlign)               // FileAlignment
+	binary.LittleEndian.PutUint16(buf[off+40:], 4)                       // MajorOperatingSystemVersion
+	binary.LittleEndian.PutUint16(buf[off+42:], 0)                       // MinorOperatingSystemVersion
+	binary.LittleEndian.PutUint16(buf[off+44:], 0)                       // MajorImageVersion
+	binary.LittleEndian.PutUint16(buf[off+46:], 0)                       // MinorImageVersion
+	binary.LittleEndian.PutUint16(buf[off+48:], 4)                       // MajorSubsystemVersion
+	binary.LittleEndian.PutUint16(buf[off+50:], 0)                       // MinorSubsystemVersion
+	binary.LittleEndian.PutUint32(buf[off+52:], 0)                       // Win32VersionValue
+	binary.LittleEndian.PutUint32(buf[off+56:], uint32(totalImgSize))    // SizeOfImage
+	binary.LittleEndian.PutUint32(buf[off+60:], headersSize)             // SizeOfHeaders
+	binary.LittleEndian.PutUint32(buf[off+64:], 0)                       // CheckSum (firmware doesn't verify)
 	binary.LittleEndian.PutUint16(buf[off+68:], subsystemEFIApplication) // Subsystem
-	binary.LittleEndian.PutUint16(buf[off+70:], 0)                   // DllCharacteristics
-	binary.LittleEndian.PutUint64(buf[off+72:], 0x100000)            // SizeOfStackReserve
-	binary.LittleEndian.PutUint64(buf[off+80:], 0x1000)              // SizeOfStackCommit
-	binary.LittleEndian.PutUint64(buf[off+88:], 0x100000)            // SizeOfHeapReserve
-	binary.LittleEndian.PutUint64(buf[off+96:], 0x1000)              // SizeOfHeapCommit
-	binary.LittleEndian.PutUint32(buf[off+104:], 0)                  // LoaderFlags
-	binary.LittleEndian.PutUint32(buf[off+108:], 16)                 // NumberOfRvaAndSizes
+	binary.LittleEndian.PutUint16(buf[off+70:], 0)                       // DllCharacteristics
+	binary.LittleEndian.PutUint64(buf[off+72:], 0x100000)                // SizeOfStackReserve
+	binary.LittleEndian.PutUint64(buf[off+80:], 0x1000)                  // SizeOfStackCommit
+	binary.LittleEndian.PutUint64(buf[off+88:], 0x100000)                // SizeOfHeapReserve
+	binary.LittleEndian.PutUint64(buf[off+96:], 0x1000)                  // SizeOfHeapCommit
+	binary.LittleEndian.PutUint32(buf[off+104:], 0)                      // LoaderFlags
+	binary.LittleEndian.PutUint32(buf[off+108:], 16)                     // NumberOfRvaAndSizes
 	// 16 data directory entries (8 B each = 128 B), all zero. They
 	// occupy buf[off+112 : off+240] and were already zero-initialized.
 
 	// --- IMAGE_SECTION_HEADER for .text @ 0x148 (40 B) --------------------
 	off = 0x148
-	copy(buf[off+0:off+8], []byte(".text\x00\x00\x00"))               // Name (8 B, NUL-padded)
-	binary.LittleEndian.PutUint32(buf[off+8:], uint32(textRaw))      // VirtualSize (rounded up to sectionAlign in-memory)
-	binary.LittleEndian.PutUint32(buf[off+12:], textRVA)             // VirtualAddress
-	binary.LittleEndian.PutUint32(buf[off+16:], uint32(textRaw))     // SizeOfRawData
-	binary.LittleEndian.PutUint32(buf[off+20:], textOffset)          // PointerToRawData
-	binary.LittleEndian.PutUint32(buf[off+24:], 0)                   // PointerToRelocations
-	binary.LittleEndian.PutUint32(buf[off+28:], 0)                   // PointerToLinenumbers
-	binary.LittleEndian.PutUint16(buf[off+32:], 0)                   // NumberOfRelocations
-	binary.LittleEndian.PutUint16(buf[off+34:], 0)                   // NumberOfLinenumbers
+	copy(buf[off+0:off+8], []byte(".text\x00\x00\x00"))                              // Name (8 B, NUL-padded)
+	binary.LittleEndian.PutUint32(buf[off+8:], uint32(textRaw))                      // VirtualSize (rounded up to sectionAlign in-memory)
+	binary.LittleEndian.PutUint32(buf[off+12:], textRVA)                             // VirtualAddress
+	binary.LittleEndian.PutUint32(buf[off+16:], uint32(textRaw))                     // SizeOfRawData
+	binary.LittleEndian.PutUint32(buf[off+20:], textOffset)                          // PointerToRawData
+	binary.LittleEndian.PutUint32(buf[off+24:], 0)                                   // PointerToRelocations
+	binary.LittleEndian.PutUint32(buf[off+28:], 0)                                   // PointerToLinenumbers
+	binary.LittleEndian.PutUint16(buf[off+32:], 0)                                   // NumberOfRelocations
+	binary.LittleEndian.PutUint16(buf[off+34:], 0)                                   // NumberOfLinenumbers
 	binary.LittleEndian.PutUint32(buf[off+36:], scnCntCode|scnMemExecute|scnMemRead) // Characteristics
 
 	// --- .text payload @ 0x200 -------------------------------------------

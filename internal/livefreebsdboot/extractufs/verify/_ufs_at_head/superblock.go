@@ -51,27 +51,27 @@ const (
 // 8 so the fs_ocsp[NOCSPTRS] padding sums to 120 bytes). The struct
 // is asserted to be 1376 bytes long by FreeBSD's CTASSERT.
 const (
-	offSblkno         = 8
-	offCblkno         = 12
-	offIblkno         = 16
-	offDblkno         = 20
-	offNcg            = 44
-	offBsize          = 48
-	offFsize          = 52
-	offFrag           = 56
-	offBshift         = 80
-	offFshift         = 84
-	offFsbtodb        = 100
-	offSbsize         = 104
-	offNindir         = 116
-	offInopb          = 120
-	offIpg            = 184
-	offFpg            = 188
-	offFlags          = 1312
-	offMaxsymlinklen  = 1320
-	offOldInodefmt    = 1324
-	offMaxfilesize    = 1328
-	offMagic          = 1372
+	offSblkno        = 8
+	offCblkno        = 12
+	offIblkno        = 16
+	offDblkno        = 20
+	offNcg           = 44
+	offBsize         = 48
+	offFsize         = 52
+	offFrag          = 56
+	offBshift        = 80
+	offFshift        = 84
+	offFsbtodb       = 100
+	offSbsize        = 104
+	offNindir        = 116
+	offInopb         = 120
+	offIpg           = 184
+	offFpg           = 188
+	offFlags         = 1312
+	offMaxsymlinklen = 1320
+	offOldInodefmt   = 1324
+	offMaxfilesize   = 1328
+	offMagic         = 1372
 )
 
 // Superblock holds the decoded UFS2 superblock fields needed by the

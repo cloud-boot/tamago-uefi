@@ -11,16 +11,17 @@
 //
 // Wire shape:
 //
-//   manifest
-//     mediaType:    application/vnd.oci.image.manifest.v1+json
-//     artifactType: application/vnd.cloud-boot.diskimage.v1
-//     config:       application/vnd.oci.empty.v1+json   ({} — 2 bytes)
-//     layers[0]:    application/vnd.cloud-boot.diskimage.raw.v1
-//                   (raw disk image bytes, NOT gzipped — the probe
-//                   reads them directly into a Block IO publisher)
+//	manifest
+//	  mediaType:    application/vnd.oci.image.manifest.v1+json
+//	  artifactType: application/vnd.cloud-boot.diskimage.v1
+//	  config:       application/vnd.oci.empty.v1+json   ({} — 2 bytes)
+//	  layers[0]:    application/vnd.cloud-boot.diskimage.raw.v1
+//	                (raw disk image bytes, NOT gzipped — the probe
+//	                reads them directly into a Block IO publisher)
 //
 // Usage:
-//   pushfreebsd -src FreeBSD-14.3-RELEASE-amd64-bootonly.iso -dst ttl.sh/cloudboot-freebsd-XXXX:24h
+//
+//	pushfreebsd -src FreeBSD-14.3-RELEASE-amd64-bootonly.iso -dst ttl.sh/cloudboot-freebsd-XXXX:24h
 //
 // Anonymous push only — ttl.sh accepts any tag without auth. Mirrors
 // internal/livedhcpocimenu/pushbootmenu/main.go for the registry
@@ -39,8 +40,8 @@ import (
 	"strings"
 
 	"github.com/opencontainers/go-digest"
-	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 	specsgo "github.com/opencontainers/image-spec/specs-go"
+	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 )
 
 const (

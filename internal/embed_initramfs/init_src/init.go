@@ -75,9 +75,9 @@ const bannerLine = "cloud-boot/openweft Phase 2 Path D — /init userspace reach
 // CMD_POWER_OFF (not CMD_HALT) because QEMU's -no-reboot maps that
 // to qemu-exit, giving a deterministic end-of-run.
 const (
-	linuxRebootMagic1       = 0xFEE1DEAD
-	linuxRebootMagic2       = 0x28121969
-	linuxRebootCmdPowerOff  = 0x4321FEDC
+	linuxRebootMagic1      = 0xFEE1DEAD
+	linuxRebootMagic2      = 0x28121969
+	linuxRebootCmdPowerOff = 0x4321FEDC
 )
 
 // mountSpec describes a single pseudo-filesystem mount the /init
