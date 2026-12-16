@@ -60,10 +60,10 @@
 package main
 
 import (
+	"github.com/cloud-boot/tamago-uefi/uefiboard"
 	gore "github.com/go-doom/engine"
 	doomback "github.com/go-doom/engine/backend/tamago"
 	"github.com/go-doom/engine/embedwad"
-	"github.com/cloud-boot/tamago-uefi/uefiboard"
 	"github.com/go-virtio/gpu"
 	"github.com/go-virtio/input"
 	"github.com/go-virtio/sound"

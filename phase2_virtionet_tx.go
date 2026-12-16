@@ -52,10 +52,10 @@ import (
 // we ALSO emit a second ARP for 192.168.64.1 from 192.168.64.2.
 // Both broadcasts are harmless when the network doesn't match.
 var (
-	VirtioNetTxQEMUSourceIP   = [4]byte{10, 0, 2, 15}
-	VirtioNetTxQEMUTargetIP   = [4]byte{10, 0, 2, 2}
-	VirtioNetTxVZSourceIP     = [4]byte{192, 168, 64, 2}
-	VirtioNetTxVZTargetIP     = [4]byte{192, 168, 64, 1}
+	VirtioNetTxQEMUSourceIP = [4]byte{10, 0, 2, 15}
+	VirtioNetTxQEMUTargetIP = [4]byte{10, 0, 2, 2}
+	VirtioNetTxVZSourceIP   = [4]byte{192, 168, 64, 2}
+	VirtioNetTxVZTargetIP   = [4]byte{192, 168, 64, 1}
 )
 
 // runVirtioNetTxProbe is the entry point the dispatcher calls when
@@ -579,4 +579,3 @@ func dumpFrame(frame []byte) {
 	}
 	print("\n")
 }
-
