@@ -8,7 +8,7 @@ require (
 	github.com/go-compressions/xz v0.3.1
 	github.com/go-doom/engine v0.0.0-20261211000316-c11d2fae3fb2
 	github.com/go-filesystems/interface v0.6.0
-	github.com/go-filesystems/ufs v0.5.1
+	github.com/go-filesystems/ufs v0.5.4
 	github.com/go-tpm2/attest v0.5.0
 	github.com/go-tpm2/common v0.3.0
 	github.com/go-tpm2/efitcg2 v0.4.0

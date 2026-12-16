@@ -75,8 +75,9 @@ func TestBuildDisk(t *testing.T) {
 	}
 
 	// Raw superblock fields efiboot's libsa uses directly (ufs.Open derives
-	// them itself, so only the raw bytes pin patchLegacyGeometry). Values
-	// are newfs's for 16 KiB blocks and 2 KiB fragments (fs.h).
+	// them itself, so only the raw bytes show that Mkfs writes them: ufs
+	// v0.5.1 left these zero and needed a post-Mkfs patch). Values are
+	// newfs's for 16 KiB blocks and 2 KiB fragments (fs.h).
 	sb := slice[sbOffsetUFS2:]
 	for _, f := range []struct {
 		name string
@@ -153,10 +154,6 @@ func TestBuildDiskRejects(t *testing.T) {
 	binary.LittleEndian.PutUint32(m[446+12:], 0x200)
 	_, err = buildDisk(m, []byte{1}, "")
 	wantErr(t, err, "overlaps the ESP")
-
-	// No UFS2 magic: the patch refuses to write.
-	wantErr(t, patchLegacyGeometry(make([]byte, 2000)), "fs_magic")
-	wantErr(t, patchLegacyGeometry(make([]byte, 10)), "fs_magic")
 
 	// A boot.conf larger than the slice slack makes the file system step fail.
 	_, err = buildDisk(fakeMiniroot(), make([]byte, 1<<20), strings.Repeat("x", 12<<20))
