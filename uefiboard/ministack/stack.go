@@ -49,19 +49,19 @@ type pingWaiter struct {
 type Stack struct {
 	link Link
 
-	mu        sync.Mutex
-	arpCache  *arpTable
-	route     RouteTable
+	mu            sync.Mutex
+	arpCache      *arpTable
+	route         RouteTable
 	pings         map[uint32]*pingWaiter // key = (id<<16)|seq
 	udp4Conns     map[uint16]*UDP4Conn   // key = local UDP port
 	tcp4Conns     map[uint16]*TCP4Conn   // key = local TCP port (M5)
 	tcp4PortRover uint16                 // rotating ephemeral-port hint
 	ipID          uint16                 // monotonic IPv4 identification
-	started   bool
-	closed    bool
-	closeOnce sync.Once
-	stopCh    chan struct{}
-	doneCh    chan struct{}
+	started       bool
+	closed        bool
+	closeOnce     sync.Once
+	stopCh        chan struct{}
+	doneCh        chan struct{}
 
 	// arpTimeout is the per-Resolve wait window. Configurable so
 	// tests can shorten it; defaults to ARPDefaultTimeout.

@@ -44,15 +44,15 @@ import (
 
 // DNS protocol constants.
 const (
-	dnsHeaderLen     = 12
+	dnsHeaderLen            = 12
 	dnsTypeA         uint16 = 1
 	dnsTypeCNAME     uint16 = 5
 	dnsClassIN       uint16 = 1
 	dnsFlagResponse  uint16 = 0x8000
 	dnsFlagRD        uint16 = 0x0100 // recursion desired
 	dnsRcodeMask     uint16 = 0x000F
-	dnsMaxLabelLen   = 63
-	dnsMaxNameLen    = 255
+	dnsMaxLabelLen          = 63
+	dnsMaxNameLen           = 255
 	dnsClientPortLow uint16 = 49152
 )
 
