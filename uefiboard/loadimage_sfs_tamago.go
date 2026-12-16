@@ -122,11 +122,11 @@ func LoadImageFromSFS(sfsParentDevicePath []byte, efiPath string) (uintptr, erro
 	var child uint64
 	status := efiCall(
 		bs+efiBSLoadImage,
-		0,                                              // BootPolicy = FALSE
-		imageHandle,                                    // ParentImageHandle
-		uint64(uintptr(unsafe.Pointer(&dpKA[0]))),      // DevicePath
-		0,                                              // SourceBuffer = NULL
-		0,                                              // SourceSize   = 0
+		0,           // BootPolicy = FALSE
+		imageHandle, // ParentImageHandle
+		uint64(uintptr(unsafe.Pointer(&dpKA[0]))), // DevicePath
+		0, // SourceBuffer = NULL
+		0, // SourceSize   = 0
 		uint64(uintptr(unsafe.Pointer(&child))),
 	)
 	// Defeat the unused-write warning the compiler would otherwise

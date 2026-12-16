@@ -81,7 +81,7 @@ var CPU = &amd64.CPU{}
 // the gap.
 //
 // R-amd64j (Sprint 2E, 2026-06-11): bumped from 256 MiB to 320 MiB
-// to close the FreeBSD OCI boot OOM. Sprint 2D'' confirmed the
+// to close the FreeBSD OCI boot OOM. Sprint 2D” confirmed the
 // streaming pipeline is architecturally minimal (no transient
 // bytes.Buffer; FetchBlobToBuffer streams TLS body directly into
 // the LBA-aligned final publish slice). The remaining ~176 MiB
@@ -138,9 +138,9 @@ var CPU = &amd64.CPU{}
 //   - ~16 KiB TLS record buffer (negligible)
 //   - ~32 MiB Go runtime spans/mspan/mcache/persistent allocs
 //   - 1 MiB stack window + 64 KiB stackguard
-//   Total transient peak: ~150 MiB. 512 - 150 = 362 MiB cushion
-//   (240 %), large enough to absorb the pacer-lag in Go's GOGC=100
-//   default without falling back to manual GC tuning at runtime.
+//     Total transient peak: ~150 MiB. 512 - 150 = 362 MiB cushion
+//     (240 %), large enough to absorb the pacer-lag in Go's GOGC=100
+//     default without falling back to manual GC tuning at runtime.
 //
 // QEMU -m 4096 (the runner default) gives EDK2 ~3.5 GiB of boot-
 // services memory free at LoadImage time; SizeOfImage = 512 MiB +
@@ -149,14 +149,15 @@ var CPU = &amd64.CPU{}
 //
 // Other options considered (see docs/architecture/phase3-multi-os-
 // oci-boot.md § Sprint 2E):
-//   B — Defer cosign verify until after stream. Not applicable here:
-//       the FreeBSD probe does NOT do cosign (only kernelboot does).
-//       The OOM is from per-packet rxLoop allocs, not cosign retain.
-//   C — Build-tag cosign off. Not applicable (no cosign here).
-//   D — Refactor ParseTCP4 / tcp4Checksum to pool slices. The Right
-//       Thing but architectural — saved for Sprint 2F. Bumping the
-//       heap closes 2E cheaply while the per-packet alloc churn is
-//       designed away properly.
+//
+//	B — Defer cosign verify until after stream. Not applicable here:
+//	    the FreeBSD probe does NOT do cosign (only kernelboot does).
+//	    The OOM is from per-packet rxLoop allocs, not cosign retain.
+//	C — Build-tag cosign off. Not applicable (no cosign here).
+//	D — Refactor ParseTCP4 / tcp4Checksum to pool slices. The Right
+//	    Thing but architectural — saved for Sprint 2F. Bumping the
+//	    heap closes 2E cheaply while the per-packet alloc churn is
+//	    designed away properly.
 const heapReserveSize = 0x20000000 // 512 MiB (Sprint 2E)
 
 // heapReserve is the firmware-allocated, RW, mapped region that backs

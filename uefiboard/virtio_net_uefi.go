@@ -72,10 +72,10 @@ type Virtqueue = common.Virtqueue
 
 // VirtioNet feature-mask / queue-index / header-size re-exports.
 const (
-	VirtioNetHdrSize                  = virtionet.VirtioNetHdrSize
-	VirtioNetRxQueueIdx               = virtionet.RxQueueIdx
-	VirtioNetTxQueueIdx               = virtionet.TxQueueIdx
-	VirtioNetMaxFrameSize             = virtionet.MaxFrameSize
+	VirtioNetHdrSize      = virtionet.VirtioNetHdrSize
+	VirtioNetRxQueueIdx   = virtionet.RxQueueIdx
+	VirtioNetTxQueueIdx   = virtionet.TxQueueIdx
+	VirtioNetMaxFrameSize = virtionet.MaxFrameSize
 )
 
 // VirtioNetAcceptedFeatures preserves the pre-migration constant

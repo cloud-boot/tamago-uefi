@@ -43,7 +43,7 @@ func TestDevicePathPrefix_StrictChild(t *testing.T) {
 			0x01, 0x00, 0x00, 0x00, // PartitionNumber=1
 			0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, // PartitionStart
 			0x00, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, // PartitionSize
-			0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, // Signature
+			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // Signature
 			0x02, // MBRType=GPT
 			0x02, // SignatureType=GUID
 		),
@@ -76,7 +76,7 @@ func TestDevicePathPrefix_SiblingRejected(t *testing.T) {
 	// Sibling: PCI(0x4,0) -> HD(...) -> END  (different PCI device)
 	sibling := concat(
 		node(0x01, 0x01, 0x00, 0x04),
-		node(0x04, 0x01, 0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, 0x02, 0x02),
+		node(0x04, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02, 0x02),
 		endNode(),
 	)
 	if devicePathPrefix(parent, sibling) {
@@ -111,7 +111,7 @@ func TestDevicePathPrefix_UnterminatedPrefixRejected(t *testing.T) {
 	prefix := node(0x01, 0x01, 0x00, 0x03)
 	child := concat(
 		node(0x01, 0x01, 0x00, 0x03),
-		node(0x04, 0x01, 0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, 0x02, 0x02),
+		node(0x04, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02, 0x02),
 		endNode(),
 	)
 	if devicePathPrefix(prefix, child) {

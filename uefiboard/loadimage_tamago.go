@@ -46,9 +46,9 @@ func LoadImage(srcBuf []byte) (uintptr, error) {
 	var childHandle uint64
 	status := efiCall(
 		bs+efiBSLoadImage,
-		0,                        // BootPolicy = FALSE
-		imageHandle,              // ParentImageHandle
-		0,                        // DevicePath = NULL
+		0,           // BootPolicy = FALSE
+		imageHandle, // ParentImageHandle
+		0,           // DevicePath = NULL
 		uint64(uintptr(unsafe.Pointer(&srcBuf[0]))), // SourceBuffer
 		uint64(uintptr(len(srcBuf))),                // SourceSize
 		uint64(uintptr(unsafe.Pointer(&childHandle))),

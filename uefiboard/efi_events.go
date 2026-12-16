@@ -46,9 +46,9 @@ const (
 // services (UEFI 2.10 §7.3). Used by M1's DHCP4/DNS4/HTTP path to
 // resolve handles for the service-binding protocols.
 const (
-	efiBSHandleProtocol = 152
+	efiBSHandleProtocol     = 152
 	efiBSLocateHandleBuffer = 312
-	efiBSLocateProtocol    = 320
+	efiBSLocateProtocol     = 320
 )
 
 // EFI_EVENT_TYPE constants (UEFI 2.10 §7.1.1). M1 uses

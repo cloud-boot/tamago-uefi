@@ -193,12 +193,12 @@ type EFIFileProtocolPublished struct {
 // vtable + backing filesystem.Filesystem alive across the indefinite
 // firmware-callback window.
 type sfsPublishEntry struct {
-	proto        uintptr             // address of the EFISimpleFileSystemProtocolPublished struct (== "this")
-	rootFileProto uintptr            // address of the volume-root EFIFileProtocolPublished struct
-	fs           filesystem.Filesystem
+	proto         uintptr // address of the EFISimpleFileSystemProtocolPublished struct (== "this")
+	rootFileProto uintptr // address of the volume-root EFIFileProtocolPublished struct
+	fs            filesystem.Filesystem
 	// pinned references — typed Go-side handles so the GC keeps the
 	// underlying allocations alive while firmware retains pointers.
-	protoKeepAlive    *EFISimpleFileSystemProtocolPublished
+	protoKeepAlive     *EFISimpleFileSystemProtocolPublished
 	rootProtoKeepAlive *EFIFileProtocolPublished
 }
 
@@ -206,15 +206,15 @@ type sfsPublishEntry struct {
 // "this" address the trampolines see; the rest is the per-handle Go
 // state.
 type sfsFileHandleEntry struct {
-	proto   uintptr           // address of this handle's EFIFileProtocolPublished (== "this")
-	owner   uintptr           // proto address of the owning SFS instance (for cross-lookup)
-	path    string            // absolute path (always starts with "/")
-	isDir   bool              // true for directories
-	pos     uint64            // current cursor position
-	body    []byte            // cached file contents (lazy-loaded once per handle for regular files)
-	bodyErr bool              // true if a previous ReadFile attempt failed (re-tries return DEVICE_ERROR)
-	dirents []dirEntryCached  // cached directory entries for directories
-	direntI int               // next index to return on Read for directories
+	proto   uintptr          // address of this handle's EFIFileProtocolPublished (== "this")
+	owner   uintptr          // proto address of the owning SFS instance (for cross-lookup)
+	path    string           // absolute path (always starts with "/")
+	isDir   bool             // true for directories
+	pos     uint64           // current cursor position
+	body    []byte           // cached file contents (lazy-loaded once per handle for regular files)
+	bodyErr bool             // true if a previous ReadFile attempt failed (re-tries return DEVICE_ERROR)
+	dirents []dirEntryCached // cached directory entries for directories
+	direntI int              // next index to return on Read for directories
 
 	// Pinned reference so the per-handle vtable stays alive while
 	// firmware holds the protocol pointer.
@@ -225,11 +225,11 @@ type sfsFileHandleEntry struct {
 // semantics on a directory (UEFI 2.10 §13.5.5 — each Read returns
 // one EFI_FILE_INFO struct until empty).
 type dirEntryCached struct {
-	name    string
-	inode   uint64
-	isDir   bool
-	size    uint64
-	mode    uint16
+	name  string
+	inode uint64
+	isDir bool
+	size  uint64
+	mode  uint16
 }
 
 // sfsPublishRegistry holds active SFS instances. Linear scan on every
