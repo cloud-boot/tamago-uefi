@@ -90,10 +90,14 @@ func blockIOReadBlocksGo(this uintptr, mediaID uintptr, lba uintptr, bufferSize 
 	// Byte-offset arithmetic in uintptr space. The image total size is
 	// at most ~4 GiB on the FreeBSD MVP target — fits comfortably in a
 	// uintptr on every 64-bit arch we support.
-	off := lba * uintptr(BlockIOLogicalBlockSize)
-	if off > ent.size {
+	//
+	// Reject the LBA before multiplying: lba*BlockSize wraps for a huge
+	// Lba and would alias a low offset inside the image (the later
+	// end > size check cannot see a wrapped offset).
+	if lba > ent.size/uintptr(BlockIOLogicalBlockSize) {
 		return blockIOEFIInvalidParameter
 	}
+	off := lba * uintptr(BlockIOLogicalBlockSize)
 	end := off + bufferSize
 	if end > ent.size || end < off /* overflow */ {
 		return blockIOEFIInvalidParameter
