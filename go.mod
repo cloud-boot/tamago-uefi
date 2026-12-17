@@ -19,7 +19,7 @@ require (
 	github.com/go-virtio/input v0.1.0
 	github.com/go-virtio/net v0.3.0
 	github.com/go-virtio/sound v0.1.0
-	github.com/hashicorp/hcl/v2 v2.25.0
+	github.com/hashicorp/hcl/v2 v2.26.0
 	github.com/opencontainers/go-digest v1.0.0
 	github.com/opencontainers/image-spec v1.1.1
 	github.com/usbarmory/tamago v1.27.5
