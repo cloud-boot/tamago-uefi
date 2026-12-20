@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/go-compressions/lz4 v0.7.0
 	github.com/go-compressions/lzfse v0.6.0
-	github.com/go-compressions/xz v0.3.1
+	github.com/go-compressions/xz v0.4.3
 	github.com/go-doom/engine v0.0.0-20261211000316-c11d2fae3fb2
 	github.com/go-filesystems/interface v0.6.0
 	github.com/go-filesystems/ufs v0.5.4
@@ -30,6 +30,7 @@ require (
 	github.com/agext/levenshtein v1.2.1 // indirect
 	github.com/apparentlymart/go-textseg/v15 v15.0.0 // indirect
 	github.com/apparentlymart/go-textseg/v17 v17.0.1 // indirect
+	github.com/go-simd/crc64 v0.3.2 // indirect
 	github.com/go-simd/matchlen v0.5.0 // indirect
 	github.com/go-volumes/safeio v0.1.1 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
