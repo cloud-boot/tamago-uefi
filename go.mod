@@ -3,7 +3,7 @@ module github.com/cloud-boot/tamago-uefi
 go 1.27.4
 
 require (
-	github.com/go-compressions/lz4 v0.7.0
+	github.com/go-compressions/lz4 v0.8.0
 	github.com/go-compressions/lzfse v0.6.0
 	github.com/go-compressions/xz v0.4.3
 	github.com/go-doom/engine v0.0.0-20261211000316-c11d2fae3fb2
